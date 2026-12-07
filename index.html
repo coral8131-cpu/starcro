@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사고사례 Archive</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="renewal.css">
+</head>
+<body>
+<!-- ============ 접속 권한 / 본인확인 게이트 (auth.js) ============ -->
+<div id="auth-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title" style="display:flex;">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <img class="auth-logo" src="assets/dopco_logo.png" alt="대한송유관공사" onerror="this.style.display='none'">
+      <div><h1 id="auth-title">사고사례 Archive 접속</h1><p>허가된 사용자만 이용할 수 있습니다. 2단계(휴대폰) 본인확인이 필요합니다.</p></div>
+    </div>
+    <ol class="auth-progress" aria-hidden="true"><li>① 계정</li><li>② 휴대폰 확인</li><li>③ 인증번호</li></ol>
+
+    <div class="auth-step" data-step="1">
+      <form id="auth-form-1" autocomplete="off">
+        <label for="auth-id">아이디(사번)</label>
+        <input id="auth-id" type="text" required autocomplete="username" placeholder="아이디 입력">
+        <label for="auth-pw">비밀번호</label>
+        <input id="auth-pw" type="password" required autocomplete="current-password" placeholder="비밀번호 입력">
+        <div id="auth-msg-1" class="auth-msg" style="display:none;" role="alert"></div>
+        <button type="submit" class="btn btn-primary auth-btn">다음 (휴대폰 확인)</button>
+        <p class="auth-signup-row">계정이 없으신가요? <button type="button" id="auth-go-signup" class="auth-link">회원가입 신청</button></p>
+      
+        <div id="auth-quick" class="auth-quick" hidden>
+          <button type="button" id="auth-quick-btn" class="btn auth-btn">휴대폰 간편 열람 (로그인 없이)</button>
+          <p class="auth-quick-note">휴대폰에서만 보입니다. 열람 전용으로 입장합니다.</p>
+        </div>
+      </form>
+    </div>
+
+    <div class="auth-step" data-step="2" style="display:none;">
+      <form id="auth-form-2" autocomplete="off">
+        <p class="auth-help">등록된 휴대폰 번호 <b id="auth-phone-masked">010-****-0000</b> 로 인증번호를 보냅니다. 본인 번호가 맞는지 <b>끝 4자리</b>를 입력해 확인해 주세요.</p>
+        <label for="auth-phone-tail">휴대폰 번호 끝 4자리</label>
+        <input id="auth-phone-tail" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="0000">
+        <div id="auth-msg-2" class="auth-msg" style="display:none;" role="alert"></div>
+        <div class="auth-btn-row"><button type="button" id="auth-back-1" class="btn">이전</button><button type="submit" class="btn btn-primary auth-btn">인증번호 받기</button></div>
+      </form>
+    </div>
+
+    <div class="auth-step" data-step="3" style="display:none;">
+      <form id="auth-form-3" autocomplete="off">
+        <p class="auth-help">문자로 받은 <b>6자리 인증번호</b>를 입력해 주세요. 남은 시간 <b id="auth-otp-timer" class="auth-timer">3:00</b></p>
+        <div id="auth-mock-sms" class="auth-mock-sms" style="display:none;">
+          <div class="auth-mock-title">시험용 SMS 수신함 <span>(실제 발송 아님)</span></div>
+          <div>[사고사례 Archive] 인증번호 <b id="auth-mock-code" class="auth-mock-code">------</b></div>
+        </div>
+        <label for="auth-code">인증번호</label>
+        <input id="auth-code" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autocomplete="one-time-code" placeholder="6자리 숫자">
+        <div id="auth-msg-3" class="auth-msg" style="display:none;" role="alert"></div>
+        <div class="auth-btn-row"><button type="button" id="auth-back-2" class="btn">이전</button><button type="button" id="auth-resend" class="btn">다시 받기</button><button type="submit" class="btn btn-primary auth-btn">확인 후 접속</button></div>
+      </form>
+    </div>
+
+    <div class="auth-step" data-step="s" style="display:none;">
+      <form id="auth-form-s" autocomplete="off">
+        <div class="su-grid">
+          <div><label for="su-id">사번(아이디)</label><input id="su-id" required placeholder="영문·숫자 3~20자"></div>
+          <div><label for="su-name">이름</label><input id="su-name" required></div>
+          <div><label for="su-type">구분</label><select id="su-type"><option>임직원</option><option>협력사</option></select></div>
+          <div><label for="su-org">소속(본사/지사/사업장)</label><input id="su-org" required placeholder="예: 판교지사"></div>
+          <div><label for="su-title">직위·직책</label><input id="su-title" required></div>
+          <div><label for="su-email">업무용 이메일</label><input id="su-email" type="email" required></div>
+          <div><label for="su-phone">휴대폰 번호 (인증용)</label><input id="su-phone" inputmode="numeric" required placeholder="01012345678"></div>
+          <div></div>
+          <div><label for="su-pw">비밀번호</label><input id="su-pw" type="password" required autocomplete="new-password" placeholder="10자 이상, 영문·숫자·특수문자"></div>
+          <div><label for="su-pw2">비밀번호 확인</label><input id="su-pw2" type="password" required autocomplete="new-password"></div>
+        </div>
+        <div id="su-vendor" style="display:none;" class="su-grid">
+          <div><label for="su-company">업체명</label><input id="su-company"></div>
+          <div><label for="su-expiry">이용 희망 만료일</label><input id="su-expiry" type="date"></div>
+        </div>
+        <label class="su-consent"><input id="su-consent" type="checkbox"> <span>[필수] 개인정보 수집·이용 동의 — 항목: 사번, 이름, 소속, 직위, 이메일, 휴대폰번호 / 목적: 접속 권한 확인·본인확인 / 보유: 계정 사용 기간(탈퇴·퇴사 시 파기) <i>(실제 보유기간·법적 고지문은 사내 개인정보 담당 확인 후 교체)</i></span></label>
+        <div id="auth-msg-s" class="auth-msg" style="display:none;" role="alert"></div>
+        <div class="auth-btn-row"><button type="button" id="auth-back-signup" class="btn">이전</button><button type="submit" class="btn btn-primary auth-btn">가입 신청</button></div>
+      </form>
+    </div>
+
+    <p id="auth-mode-note" class="auth-note"></p>
+    <p class="auth-note auth-note-warn">※ 이 화면은 정적 HTML의 <b>접속 통제용 프런트 게이트</b>입니다. 데이터 파일 자체를 보호하지는 못하므로, 외부 반출이 금지된 자료는 서버 인증 구조(연동 명세서 참고)로 운영해 주세요.</p>
+  </div>
+</div>
+
+
+<header class="site-header no-print">
+  <div class="header-inner">
+    <button type="button" id="global-back-btn" class="global-back-btn" aria-label="이전 페이지로" style="visibility:hidden">← 이전</button>
+    <a class="brand" href="#/" aria-label="사고사례 Archive 홈">
+      <img class="brand-logo" id="brand-logo" src="assets/dopco_logo.png" alt="대한송유관공사" onerror="this.style.display='none';document.getElementById('brand-fallback').style.display='flex';">
+      <span class="brand-fallback" id="brand-fallback" style="display:none;"><b>DOPCO</b></span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-text">사고사례 Archive</span>
+    </a>
+    <nav class="main-nav" aria-label="주 메뉴"><span class="nav-mark" id="nav-mark" aria-hidden="true"></span>
+      <a href="#/" data-group="home">홈·검색</a>
+      <a href="#/risk" data-group="safe">현장 안전</a>
+      <a href="#/docs" data-group="lib">라이브러리</a>
+      <a href="#/board" data-group="news">소식</a>
+      <a href="#/console" data-group="manage" id="nav-manage" style="display:none">관리</a>
+    </nav>
+    <div class="sync" id="sync"><i></i><span id="sync-t">DB 연결됨</span></div>
+    <div class="a11y-bar" role="group" aria-label="보기 설정"><button type="button" id="fs-minus" aria-label="글자 작게">가-</button><button type="button" id="fs-plus" aria-label="글자 크게">가+</button><button type="button" id="hc-toggle" aria-pressed="false" aria-label="고대비 보기">대비</button><button type="button" id="tour-open" aria-label="사용법 안내">?</button></div>
+    <div id="auth-badge" class="auth-badge" style="display:none;"></div>
+  </div>
+</header>
+<div id="subnav" class="subnav no-print" style="display:none"></div>
+<main class="site-main">
+<aside id="console-side" class="console-side no-print" style="display:none" aria-label="관리 콘솔 메뉴"></aside>
+
+<!-- ============ 사고 검색 (대화형) ============ -->
+<section id="view-search" class="view">
+  <div class="hero2">
+    <div class="hero2-text"><h1>어떤 사고를<br>찾고 계신가요</h1><p class="hero2-sub">문장으로 말하면 조건으로 풀어 등급별로 찾습니다.</p>
+      <div class="hero-stats"><div><b id="hero-n">-</b><span>전체</span></div><div class="hs-A"><b id="hero-a">-</b><span>A 상세조사</span></div><div class="hs-B"><b id="hero-b">-</b><span>B 중간</span></div><div class="hs-C"><b id="hero-c">-</b><span>C 요약형</span></div></div></div>
+    <img class="hero2-img" src="assets/img/illust_tankfarm.svg" alt="저유소 탱크와 매설 송유관을 단순화한 일러스트">
+  </div>
+<div class="chat-card">
+    <div class="chat-head"><b>대화로 찾기</b><span class="hint-text">문장으로 말씀하시면 조건으로 풀어서, 좁혀 가며 최종 결과를 만듭니다</span><span class="chat-tools"><label class="strict-sw" title="켜면 말씀하신 모든 조건에 맞는 사례만, 끄면 일부만 맞는 사례도 아래 순위에 포함합니다"><input type="checkbox" id="strict-sw" checked> 모든 조건 일치</label><button type="button" class="btn btn-text" id="btn-undo" title="직전 단계(대화 포함)로 돌아갑니다">↩ 이전 단계로</button><button type="button" class="btn btn-text" id="btn-reset" title="대화·조건을 모두 지웁니다(확인창 표시)">대화 초기화</button></span></div>
+    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+    <div id="chat-sugg" class="chat-sugg"></div>
+    <form id="chat-form" class="chat-form"><input id="chat-input" type="text" autocomplete="off" placeholder="예: 탱크 내부 용접 중 질식한 해외 사망사고 최근 10년" aria-label="검색 대화 입력"><button type="submit" class="btn btn-primary">보내기</button></form>
+    <div class="examples"><span class="hint-text">예시</span><button type="button" class="ex">국내 펌프 정비 중 끼임 사고</button><button type="button" class="ex">A등급 배관 누출</button><button type="button" class="ex">맨홀 밀폐공간 질식 사망</button><button type="button" class="ex">미국 파이프라인 폭발 2015년 이후</button><button type="button" class="ex">크레인 양중 작업 중 사고 빼고 추락</button></div>
+  </div>
+  <div id="home-strip" class="home-strip"></div>
+  <details class="fold-card"><summary class="fold-summary">직접 조건 선택 <span class="hint-text">(대화 대신 직접 고르고 싶을 때)</span></summary>
+    <div class="card"><div class="su-grid fsel"><div><label>지역</label><select id="f-region"><option value="">전체</option><option>국내</option><option>해외</option></select></div><div><label>국가</label><select id="f-country"></select></div><div><label>시작 연도</label><input id="f-yf" type="number" min="1980" max="2030"></div><div><label>끝 연도</label><input id="f-yt" type="number" min="1980" max="2030"></div></div><div id="facet-tags" class="facet-tags"></div></div></details>
+  <div id="ar-results" class="results">
+    <div id="grade-tabs" class="grade-tabs"></div><div id="grade-note" class="grade-note2"></div>
+    <div id="ar-conds" class="conds"></div>
+    <div class="toolbar"><div id="ar-count"></div><div class="tb-r"><select id="sort-sel" aria-label="정렬"><option value="rel">관련도순</option><option value="new">최신순</option><option value="grade">등급순</option></select>
+      <button class="btn btn-text" id="sel-page">이 페이지 선택</button><button class="btn btn-text" id="sel-all">결과 전체 선택</button><button class="btn btn-text" id="sel-none">선택 해제</button>
+      <button class="btn" id="act-print" disabled>선택 인쇄</button><button class="btn" id="act-brief" disabled>1페이지 요약</button><button class="btn" id="act-report">등급별 요약 보고서</button><button class="btn" id="act-csv" disabled>CSV</button></div></div>
+    <div id="ar-list"></div><div id="ar-pages" class="pages"></div>
+  </div>
+</section>
+
+<!-- ============ 상세 ============ -->
+<section id="view-detail" class="view" style="display:none;"><div id="detail-root"></div></section>
+
+<!-- ============ 작업 전 위험 확인 ============ -->
+<section id="view-risk" class="view" style="display:none;">
+  <h1 class="page-title">작업 전 위험 확인</h1><p class="page-desc">오늘 작업의 설비·작업유형·허가유형을 고르면, 같은 조건의 과거 사고를 <b>등급별</b>로 보여줍니다. 같은 묶음 안에서는 “또는”, 묶음끼리는 “그리고”로 찾습니다.</p>
+  <div class="card"><div id="risk-pick"></div><div class="btn-row"><button class="btn" id="risk-reset">선택 초기화</button><button class="btn btn-primary" id="risk-go">이 조건으로 사고사례 목록 보기</button></div></div>
+  <div id="risk-out"></div>
+</section>
+
+<!-- ============ 현장 이력 ============ -->
+<section id="view-field" class="view" style="display:none;">
+  <h1 class="page-title">우리 회사 현장 이력</h1><p class="page-desc">아차사고와 안전작업허가서를 찾고, 선택한 기록과 연결되는 사고사례(등급별)를 확인합니다.</p>
+  <div id="fh-tabs" class="grade-tabs"><button class="gtab on" data-t="nearmiss"><b>아차사고</b><span><em id="fh-nm-n">-</em>건</span></button><button class="gtab" data-t="permit"><b>안전작업허가서</b><span><em id="fh-pm-n">-</em>건</span></button></div>
+  <div class="card"><div class="ad-filter"><input id="fh-q" placeholder="사고명·작업명·번호 검색"><select id="fh-branch"></select><input id="fh-site" placeholder="사업장"></div><div id="fh-count" class="hint-text"></div><div class="tbl-wrap"><table id="fh-table" class="pp-tbl fh-tbl"></table></div><div id="fh-pages" class="pages"></div></div>
+  <div id="fh-detail"></div>
+</section>
+
+<!-- ============ 게시판 / 등급 상향 / 문서 DB ============ -->
+<section id="view-board" class="view" style="display:none;"><h1 class="page-title">게시판</h1><p class="page-desc">매일 발행하는 SHE 소식과 자동 수집된 사고뉴스 후보를 열람합니다. 작성·수정·삭제·사고사례 등록은 관리 콘솔(관리자 전용)에서만 처리합니다.</p><div id="board-root"></div></section>
+<section id="view-upgrade" class="view" style="display:none;"><h1 class="page-title">등급 상향 관리</h1><div id="upgrade-root"></div></section>
+<section id="view-docs" class="view" style="display:none;"><h1 class="page-title">문서 DB <small>코샤가이드 · 법령 · 기술기준 · 산안규칙 · 작업표준</small></h1><div id="docs-root"></div></section>
+
+<!-- ============ 대시보드 ============ -->
+<section id="view-dashboard" class="view" style="display:none;"><h1 class="page-title">대시보드</h1><div id="dash-root"></div></section>
+
+<!-- ============ 관리 ============ -->
+<section id="view-admin" class="view" style="display:none;">
+  <h1 class="page-title">관리</h1>
+  <div id="admin-lock" class="card" style="display:none;"><h2>관리자 권한이 필요합니다</h2><p>회원 승인, 등급 관리, 사례 등록은 <b>관리자 계정 + 휴대폰 인증</b> 후 사용할 수 있습니다.</p><button type="button" id="btn-admin-login" class="btn btn-primary">관리자로 로그인</button></div>
+  <div id="admin-main" style="display:none;">
+    <div id="admin-tabs" class="grade-tabs"><button class="gtab on" data-t="members"><b>회원 승인</b></button><button class="gtab" data-t="grades"><b>등급 관리</b></button><button class="gtab" data-t="add"><b>사례 등록</b></button><button class="gtab" data-t="intake"><b>사고뉴스 후보</b></button><button class="gtab" data-t="news"><b>소식 작성</b></button><button class="gtab" data-t="export"><b>내보내기·기록</b></button></div>
+    <div class="card" id="ad-members"><div id="members-panel"></div></div>
+    <div class="card" id="ad-grades" style="display:none;"></div><div id="ad-intake" style="display:none;"></div><div id="ad-news" style="display:none;"></div><div class="card" id="ad-add" style="display:none;"></div><div id="ad-export" style="display:none;"></div>
+  </div>
+</section>
+
+<section id="view-console" class="view" style="display:none;"><div id="console-root"></div></section>
+
+<!-- ============ 인쇄 ============ -->
+<section id="view-print" class="view" style="display:none;"><div id="print-root"></div></section>
+
+</main>
+<footer class="site-footer no-print">대한송유관공사 · 사고사례 Archive · 신 DB(2026-11-17판) 기준</footer>
+
+<div id="auth-quick-modal" class="qm" role="dialog" aria-modal="true" aria-labelledby="qm-title" hidden>
+  <div class="qm-card">
+    <h2 id="qm-title">로그인 없이 입장합니다</h2>
+    <ul>
+      <li>열람 전용입니다. 등록·수정·승인 등 편집·관리 기능은 쓸 수 없습니다.</li>
+      <li>본인확인(2단계 인증)이 생략됩니다. 사내 정보 보호를 위해 화면 캡처·링크를 외부에 공유하지 마세요.</li>
+      <li>시연·열람용 화면이며, 휴대폰용으로 일부 상세 데이터가 간략화되어 있을 수 있습니다.</li>
+      <li>무조작 30분 후 자동으로 종료됩니다.</li>
+    </ul>
+    <div class="qm-row"><button type="button" id="qm-cancel" class="btn">취소</button><button type="button" id="qm-ok" class="btn btn-primary">확인하고 입장</button></div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="field_data.js"></script>
+<script src="members_data.js" onerror="void 0"></script>
+<script src="data_overrides.js"></script>
+<script src="archive_data.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+<script src="nl.js"></script>
+<script src="auth.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="views.js"></script>
+<script src="dash.js"></script>
+<script src="docs.js"></script>
+<script src="board.js"></script>
+<script src="upgrade.js"></script>
+<script src="renewal.js"></script>
+<script src="ai_config.js"></script>
+<script src="ai.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+const NEARMISS_ROWS=[];const PERMIT_ROWS=[];

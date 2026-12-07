@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" role="img" aria-label="펌프 스테이션 일러스트">
+<rect width="800" height="360" fill="#eef3fa"/><rect y="290" width="800" height="70" fill="#d7dfe9"/>
+<rect x="80" y="130" width="300" height="160" fill="#f5f8fc" stroke="#8da2bd" stroke-width="3"/><path d="M70 130l160 -60l160 60z" fill="#1e4d8c"/>
+<rect x="110" y="180" width="64" height="110" fill="#c5d2e3" stroke="#8da2bd"/><rect x="200" y="170" width="150" height="56" fill="#fff" stroke="#8da2bd"/><path d="M215 198h120" stroke="#1baf7a" stroke-width="4"/>
+<circle cx="480" cy="250" r="38" fill="#2a5f9e" stroke="#143a69" stroke-width="4"/><circle cx="480" cy="250" r="14" fill="#e9eff7"/><rect x="440" y="214" width="80" height="10" fill="#143a69"/>
+<circle cx="620" cy="250" r="38" fill="#2a5f9e" stroke="#143a69" stroke-width="4"/><circle cx="620" cy="250" r="14" fill="#e9eff7"/>
+<path d="M380 262h60M520 262h60M658 262h110" stroke="#1e4d8c" stroke-width="10" stroke-linecap="round"/>
+<path d="M550 262v-90h40" stroke="#1e4d8c" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="600" cy="172" r="22" fill="#fff" stroke="#1e4d8c" stroke-width="4"/><path d="M600 172l10 -10" stroke="#b3261e" stroke-width="3"/>
+<rect x="700" y="90" width="10" height="170" fill="#8da2bd"/><path d="M705 90l30 20M705 130l30 20" stroke="#8da2bd" stroke-width="3"/>
+</svg>
