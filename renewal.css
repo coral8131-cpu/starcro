@@ -451,3 +451,9 @@ body.hc a{text-decoration:underline}
 .ai-out{margin-top:10px;line-height:1.7}
 .ai-badge{display:inline-block;margin-bottom:6px;padding:2px 8px;background:#111;color:#fff;font-size:12px}
 .ai-cite{font-weight:700}
+
+/* AI 키 설정 */
+.ai-key{margin:8px 0;font-size:13px}
+.ai-key summary{cursor:pointer;font-weight:600}
+.ai-key .ai-row{margin:8px 0;flex-wrap:wrap}
+.ai-key input{flex:1;min-width:180px;padding:8px;border:1px solid #ccc;border-radius:6px}
