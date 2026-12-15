@@ -1,0 +1,102 @@
+// kosha.js — 대시보드: 한국산업안전보건공단(KOSHA) 분류 체계 기준 통계
+//   근거: KOSHA GUIDE「산업재해 기록·분류에 관한 기술지원규정」(A-G-8-2025) 8.10~8.13절 및
+//         공공데이터 '산업중분류별 발생형태별 사고재해자수'의 재해발생형태 분류.
+//   방식: 본 DB의 분류 태그를 위 체계로 매핑해 집계한다(공단 공식 통계와 건수가 다를 수 있음).
+(function () {
+  "use strict";
+  const G = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const f = (n) => Number(n).toLocaleString("ko-KR");
+  const p1 = (a, b) => (b ? ((a / b) * 100).toFixed(1) : "0.0");
+
+  // ① 재해발생형태 (공단 분류명 ← 본 DB 사고유형 태그)
+  const FORM = [
+    ["떨어짐", ["AT_FALL"]], ["넘어짐", ["AT_SLIP"]], ["깔림·뒤집힘", ["AT_CRUSH"]], ["부딪힘", ["AT_COLLISION"]],
+    ["맞음(물체에 맞음)", ["AT_STRUCK"]], ["무너짐", ["AT_COLLAPSE"]], ["끼임", ["AT_CAUGHT"]], ["절단·베임·찔림", ["AT_CUT"]],
+    ["감전", ["AT_ELEC"]], ["폭발·파열", ["AT_EXP", "AT_RUPTURE", "AT_OVERPRESS"]], ["화재", ["AT_FIRE"]],
+    ["이상온도 접촉", ["AT_BURN"]], ["화학물질 누출·접촉", ["AT_LEAK", "AT_SPILL", "AT_OVERFILL", "AT_ENV"]],
+    ["산소결핍·질식(독성 노출 포함)", ["AT_TOXIC"]], ["빠짐·익사", ["AT_DROWN"]], ["교통사고", ["AT_VEH"]],
+    ["동물상해", ["AT_BITE"]], ["기타(온열질환 등)", ["AT_HEAT"]]
+  ];
+  // ② 작업내용(작업유형) — 태그 + 작업내용 문구
+  const WORK = [
+    ["건설 관련 작업", ["WK_EXCAV", "WK_DEMO", "WK_HEIGHT"], /^\s*\d+\.\s|공사|철골|거푸집|콘크리트|비계|굴착|철거|해체|방수|도장/],
+    ["설비 설치·보전(정비·점검)", ["WK_MAINT", "WK_INSPECT", "WK_LINEBREAK", "WK_SHUT", "WK_START", "WK_CONFINED", "WK_ELEC"], /정비|수리|점검|검사|보수|교체|설치/],
+    ["청소·세정", ["WK_CLEAN"], /청소|이물질|세정/],
+    ["운반·운전", ["WK_OP", "WK_TRANSFER", "WK_DRIVE", "WK_LIFT", "WK_DRAIN"], /운전|운반|지게차|크레인|상하차|하역|통행|이동/],
+    ["물체의 가공·취급(용접·위험물)", ["WK_HOT"], /용접|용단|절단|위험물질|취급/],
+    ["채광·벌목", [], /벌목|조재|채광|채석/]
+  ];
+  // ③ 기인물 대분류 (근사 매핑)
+  const CAUSE_OBJ = [
+    ["설비·기계", ["EQ_PIPE", "EQ_PIPE_BURIED", "EQ_VALVE", "EQ_PUMP", "EQ_COMP", "EQ_TANK", "EQ_TANK_ROOF", "EQ_TANK_BOTTOM", "EQ_VESSEL", "EQ_ELEC", "EQ_PRODMACH", "EQ_CONVEYOR", "EQ_CRANE", "EQ_HEAVY", "EQ_INSTR", "EQ_FIRE", "EQ_LDS"]],
+    ["건축물·구조물·가설물", ["EQ_STRUCTURE", "EQ_HEIGHT_EQUIP"]],
+    ["부품·부속물·재료", ["EQ_FLANGE", "EQ_HOSE", "EQ_WELD"]],
+    ["교통수단", ["EQ_VEH", "EQ_VESSEL_MARINE"]]
+  ];
+  // ④ 작업지역·공정
+  const AREA = [
+    ["원재료 생산(상류 생산시설)", ["FAC_UPSTREAM"]],
+    ["제품 제조(정유·제조·제철·식품·제지)", ["FAC_REFIN", "FAC_MFG", "FAC_METAL", "FAC_FOOD", "FAC_PULP", "FAC_WASTE"]],
+    ["저장·운송(배관·저유소·펌프장·출하)", ["FAC_PIPE", "FAC_TERM", "FAC_PUMP", "FAC_LOAD"]],
+    ["에너지공급(유틸리티·전기)", ["FAC_UTIL"]]
+  ];
+  let SCOPE = "all";
+
+  function agg(arr, defs) {
+    const rows = defs.map(([label, tags, re]) => ({ label, tags, n: 0, f: 0 }));
+    let none = { label: "분류불능(해당 태그 없음)", tags: [], n: 0, f: 0 };
+    arr.forEach((c) => {
+      let hit = false;
+      defs.forEach(([, tags, re], i) => {
+        const ok = tags.some((t) => c.tagSet.has(t)) || (re && c.WORK_ACTIVITY && re.test(String(c.WORK_ACTIVITY)));
+        if (ok) { rows[i].n++; if (c.fatal) rows[i].f++; hit = true; }
+      });
+      if (!hit) { none.n++; if (c.fatal) none.f++; }
+    });
+    rows.sort((a, b) => b.n - a.n);
+    return { rows: rows.filter((r) => r.n), none };
+  }
+  function table(title, arr, defs, note) {
+    const { rows, none } = agg(arr, defs), N = arr.length;
+    const mx = Math.max(1, ...rows.map((r) => r.n));
+    const body = rows.concat(none.n ? [none] : []).map((r) => `<tr${r.tags && r.tags.length ? ` class="k-row" data-ktags='${JSON.stringify(r.tags)}' data-klabel="${esc(r.label)}"` : ""}>
+      <td>${esc(r.label)}</td><td class="n">${f(r.n)}</td><td class="n">${p1(r.n, N)}%</td>
+      <td style="width:28%"><div class="bar-t"><div class="bar-f" style="width:${(r.n / mx) * 100}%"></div></div></td>
+      <td class="n">${f(r.f)}</td><td class="n">${p1(r.f, r.n)}%</td></tr>`).join("");
+    return `<section class="k-blk"><h4>${title}</h4><div class="tbl-wrap"><table class="pp-tbl dash-tbl"><thead><tr><th>분류</th><th class="n">건수</th><th class="n">비중</th><th>분포</th><th class="n">사망</th><th class="n">사망률</th></tr></thead><tbody>${body}</tbody></table></div>
+      <p class="hint-text">${note}</p></section>`;
+  }
+
+  function build() {
+    const g = (G("ds-g") || {}).value || "", r = (G("ds-r") || {}).value || "", y = +((G("ds-y") || {}).value || 0);
+    let arr = ALL.filter((c) => (!g || c.grade === g) && (!r || c.region === r) && (!y || (c.year && c.year >= y)));
+    if (SCOPE === "kosha") arr = arr.filter((c) => /^KOSHA/.test(String(c.SOURCE_GROUP || "")));
+    const n = arr.length;
+    const sel = `<label>집계 범위 <select id="ks-scope"><option value="all" ${SCOPE === "all" ? "selected" : ""}>위 분석 범위 전체 (${f(ALL.length)}건 기준)</option><option value="kosha" ${SCOPE === "kosha" ? "selected" : ""}>공단(KOSHA) 국내 사례만</option></select></label>`;
+    return `<div class="dsec wide kosha-sec" id="kosha-sec"><h3>한국산업안전보건공단(KOSHA) 분류 기준 통계</h3>
+      <p class="hint-text">공단의 산업재해 분류 체계(재해발생형태·작업내용·기인물·작업지역/공정)로 본 DB를 다시 묶은 통계입니다. 대상 ${f(n)}건. ${sel}</p>
+      <div class="k-wrap">
+      ${table("재해발생형태(사고유형)", arr, FORM, "공단 분류명에 맞춰 본 DB의 사고유형 태그를 묶었습니다. 한 사례에 유형이 둘 이상이면 각각 집계해 합계가 대상 건수보다 클 수 있습니다. 행을 누르면 해당 사례 검색으로 이동합니다.")}
+      ${table("작업유형(작업내용)", arr, WORK, "작업 태그와 작업내용 문구를 기준으로 분류했습니다(복수 해당 가능). 문구로만 분류된 행은 검색 이동이 되지 않을 수 있습니다.")}
+      ${table("기인물(대분류, 근사)", arr, CAUSE_OBJ, "설비 태그를 공단 기인물 대분류에 준해 근사 매핑했습니다. 공단 세부 코드와 1:1 대응하지 않습니다.")}
+      ${table("작업지역·공정", arr, AREA, "시설유형 태그를 공단의 작업지역·공정 구분에 준해 묶었습니다.")}
+      </div>
+      <p class="hint-text">근거: 한국산업안전보건공단, 산업재해 기록·분류에 관한 기술지원규정(KOSHA GUIDE A-G-8-2025) 8.10~8.13절 · 공공데이터포털 '산업중분류별 발생형태별 사고재해자수'. 본 표는 사고 건수 기준이며 공단 공식 통계(재해자 수 기준)와 다릅니다. 공단 국내 사례는 중대재해 중심으로 수집된 자료라 사망률이 높게 나타나므로, 전체 산업재해의 사망 비율로 읽지 마십시오.</p></div>`;
+  }
+  function inject() {
+    const root = G("dash-root"); if (!root) return;
+    const old = G("kosha-sec"); if (old) old.remove();
+    const k = root.querySelector(".dash-kpis"); if (!k) return;
+    k.insertAdjacentHTML("afterend", build());
+    const sc = G("ks-scope"); if (sc) sc.addEventListener("change", () => { SCOPE = sc.value; inject(); });
+    root.querySelectorAll("#kosha-sec [data-ktags]").forEach((tr) => tr.addEventListener("click", () => {
+      const patch = { tags: JSON.parse(tr.dataset.ktags) };
+      const gg = (G("ds-g") || {}).value, rr = (G("ds-r") || {}).value; if (gg) patch.grade = gg; if (rr) patch.region = rr;
+      goSearch(patch, "KOSHA 분류: " + tr.dataset.klabel);
+    }));
+  }
+  const orig = window.renderDashboard;
+  window.renderDashboard = function () { orig.apply(this, arguments); try { inject(); } catch (e) { console.error(e); } };
+  window.KOSHA_MAP = { FORM, WORK, CAUSE_OBJ, AREA };
+})();

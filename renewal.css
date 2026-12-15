@@ -457,3 +457,11 @@ body.hc a{text-decoration:underline}
 .ai-key summary{cursor:pointer;font-weight:600}
 .ai-key .ai-row{margin:8px 0;flex-wrap:wrap}
 .ai-key input{flex:1;min-width:180px;padding:8px;border:1px solid #ccc;border-radius:6px}
+
+/* KOSHA 분류 통계 */
+.kosha-sec{grid-column:1/-1}
+.kosha-sec .k-blk{margin-top:22px}
+.kosha-sec .k-blk h4{margin:0 0 8px;font-size:15px}
+.kosha-sec .k-row{cursor:pointer}
+.kosha-sec .k-row:hover td{background:rgba(0,0,0,.05)}
+.kosha-sec .bar-t{height:8px}

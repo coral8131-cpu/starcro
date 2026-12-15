@@ -121,7 +121,7 @@
     <img class="hero2-img" src="assets/img/illust_tankfarm.svg" alt="저유소 탱크와 매설 송유관을 단순화한 일러스트">
   </div>
 <div class="chat-card">
-    <div class="chat-head"><b>대화로 찾기</b><span class="hint-text">문장으로 말씀하시면 조건으로 풀어서, 좁혀 가며 최종 결과를 만듭니다</span><span class="chat-tools"><label class="strict-sw" title="켜면 말씀하신 모든 조건에 맞는 사례만, 끄면 일부만 맞는 사례도 아래 순위에 포함합니다"><input type="checkbox" id="strict-sw" checked> 모든 조건 일치</label><button type="button" class="btn btn-text" id="btn-undo" title="직전 단계(대화 포함)로 돌아갑니다">↩ 이전 단계로</button><button type="button" class="btn btn-text" id="btn-reset" title="대화·조건을 모두 지웁니다(확인창 표시)">대화 초기화</button></span></div>
+    <div class="chat-head"><b>대화로 찾기 · AI 분석</b><span class="hint-text">한 입력창으로 사용합니다 — [보내기]는 데이터에서 찾기, [찾고 AI 분석]은 찾은 뒤 그 결과를 AI가 분석</span><span class="chat-tools"><label class="strict-sw" title="켜면 말씀하신 모든 조건에 맞는 사례만, 끄면 일부만 맞는 사례도 아래 순위에 포함합니다"><input type="checkbox" id="strict-sw" checked> 모든 조건 일치</label><button type="button" class="btn btn-text" id="btn-undo" title="직전 단계(대화 포함)로 돌아갑니다">↩ 이전 단계로</button><button type="button" class="btn btn-text" id="btn-reset" title="대화·조건을 모두 지웁니다(확인창 표시)">대화 초기화</button></span></div>
     <div id="chat-log" class="chat-log" aria-live="polite"></div>
     <div id="chat-sugg" class="chat-sugg"></div>
     <form id="chat-form" class="chat-form"><input id="chat-input" type="text" autocomplete="off" placeholder="예: 탱크 내부 용접 중 질식한 해외 사망사고 최근 10년" aria-label="검색 대화 입력"><button type="submit" class="btn btn-primary">보내기</button></form>
@@ -209,6 +209,7 @@
 <script src="app.js"></script>
 <script src="views.js"></script>
 <script src="dash.js"></script>
+<script src="kosha.js"></script>
 <script src="docs.js"></script>
 <script src="board.js"></script>
 <script src="upgrade.js"></script>
