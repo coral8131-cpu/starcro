@@ -1,5 +1,5 @@
 // =====================================================================
-// 사고사례 Archive (신 DB) - 핵심: 데이터 준비 · 등급(A/B/C) · 대화형 검색 · 목록 · 상세 · 라우터
+// 사고사례 Archive (신 DB) - 핵심: 데이터 준비 · 신뢰도(A/B/C) · 대화형 검색 · 목록 · 상세 · 라우터
 // 화면별 코드는 views.js (인쇄·요약 / 위험 확인 / 현장 이력 / 대시보드 / 관리)
 // =====================================================================
 "use strict";
@@ -8,19 +8,44 @@ const esc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</
 const fmt = (n) => Number(n || 0).toLocaleString("ko-KR");
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : 0);
 
-// ---------------- 등급 ----------------
+// ---------------- 신뢰도 ----------------
 const GRADE = {
-  A: { name: "A등급", short: "상세조사", desc: "사고조사보고서 등 상세조사자료 기반 · 고신뢰", doc: "상세 양식 — 6하원칙·원인분석·방호계층·대책·교훈 전체" },
-  B: { name: "B등급", short: "중간", desc: "중간 수준 자료 · 핵심 경위와 원인·조치 일부", doc: "핵심 양식 — 경위·직접원인·시정조치" },
-  C: { name: "C등급", short: "요약형", desc: "요약형(SIF·Raw 로그 등) 자료 · 원인·대책 정보 제한적", doc: "요약 양식 — 개요·분류·출처 (원인·대책은 A/B 유사사례 참조)" }
+  A: { name: "신뢰도 A", short: "정밀", desc: "사고조사보고서 등 상세조사자료 기반 · 고신뢰", doc: "상세 양식 — 6하원칙·원인분석·방호계층·대책·교훈 전체" },
+  B: { name: "신뢰도 B", short: "표준", desc: "중간 수준 자료 · 핵심 경위와 원인·조치 일부", doc: "핵심 양식 — 경위·직접원인·시정조치" },
+  C: { name: "신뢰도 C", short: "요약", desc: "요약형(SIF·Raw 로그 등) 자료 · 원인·대책 정보 제한적", doc: "요약 양식 — 개요·분류·출처 (원인·대책은 A/B 유사사례 참조)" }
 };
 const GRADES = ["A", "B", "C"];
+
+// ---------------- 피해 규모 (자료 신뢰도 A/B/C 와 별개) ----------------
+const DMG = {
+  major:    { name: "대형", desc: "사망 3명 이상이거나, 사망과 함께 중대산업사고(대규모 화재·폭발·누출 등) 성격인 사고" },
+  fatal:    { name: "사망", desc: "사망자가 발생한 사고(대형 제외)" },
+  injury:   { name: "부상·환경", desc: "사망 없이 부상 또는 환경 피해가 발생한 사고" },
+  property: { name: "설비·재산", desc: "인명 피해 없이 설비·재산 손실만 발생한 사고" },
+  none:     { name: "미상·무피해", desc: "피해 정보가 없거나 무피해(아차사고성)로 기록된 사고" }
+};
+const DMGS = ["major", "fatal", "injury", "property", "none"];
+function deathCount(txt) {
+  let n = 0, m;
+  const ko = /사망(?:자)?\s*(\d{1,3})\s*명|(\d{1,3})\s*명(?:이|의|을)?\s*(?:사망|숨)/g;
+  while ((m = ko.exec(txt))) n = Math.max(n, +(m[1] || m[2]));
+  const en = /(\d{1,3})\s*(?:people|persons|workers|employees|men|crew members?|firefighters)\s*(?:were\s*)?(?:killed|died)|killed\s*(\d{1,3})\b/gi;
+  while ((m = en.exec(txt))) n = Math.max(n, +(m[1] || m[2]));
+  return n;
+}
+function dmgOf(o) {
+  const t = o.tagSet, txt = String(o.IMPACT || "") + " " + String(o.ACCIDENT_SUMMARY || "");
+  if (o.fatal) return (deathCount(txt) >= 3 || t.has("CS_MAJOR_INDUSTRIAL")) ? "major" : "fatal";
+  if (t.has("CS_INJURY") || t.has("CS_ENV") || /부상/.test(String(o.IMPACT || ""))) return "injury";
+  if (t.has("CS_PROPERTY")) return "property";
+  return "none";
+}
 
 // ---------------- 컬럼 한글명 ----------------
 const FL = {
   ACCIDENT_ID: "사고ID", SOURCE_ID: "출처 내부ID", SOURCE_TYPE: "자료유형", SOURCE_URL: "출처 링크", SOURCE_DOCUMENT: "출처 문서", COUNTRY: "국가", STATE: "주·도", CITY: "도시", FACILITY_NAME: "시설명", OPERATOR: "운영사",
   ACCIDENT_DATE: "사고일", ACCIDENT_TIME: "사고시각", FACILITY_TYPE: "시설유형", ACCIDENT_CATEGORY: "사고분류", ACCIDENT_TYPE: "사고유형", MATERIAL: "취급물질", PRODUCT_TYPE: "제품유형", ACCIDENT_SUMMARY: "사고개요",
-  DATA_CONFIDENCE: "자료 등급", SOURCE_GROUP: "출처군", WHO: "누가(Who)", WHEN_DETAIL: "언제(When)", WHERE_DETAIL: "어디서(Where)", WHAT: "무엇을(What)", HOW: "어떻게(How)", IMPACT: "피해·영향",
+  DATA_CONFIDENCE: "자료 신뢰도", SOURCE_GROUP: "출처군", WHO: "누가(Who)", WHEN_DETAIL: "언제(When)", WHERE_DETAIL: "어디서(Where)", WHAT: "무엇을(What)", HOW: "어떻게(How)", IMPACT: "피해·영향",
   OPERATION_MODE: "운전상태", WORK_ACTIVITY: "작업내용", ACCIDENT_SEQUENCE: "사고 경과", PROCESS_AREA: "공정구역", EQUIPMENT_TYPE: "설비종류", EQUIPMENT_ID: "설비번호", EQUIPMENT_SERVICE: "설비 용도", EQUIPMENT_AGE: "설비 연수",
   MATERIAL_OF_CONSTRUCTION: "재질", DESIGN_PRESSURE: "설계압력", OPERATING_PRESSURE: "운전압력", INSPECTION_STATUS: "검사 상태", MAINTENANCE_STATUS: "정비 상태", IMMEDIATE_CAUSE: "직접원인", CONTRIBUTING_CAUSE: "기여원인",
   ROOT_CAUSE: "근본원인", CAUSE_CATEGORY: "원인분류", CAUSE_MECHANISM: "원인 메커니즘", FAILURE_MODE: "고장모드", FAILURE_MECHANISM: "고장 메커니즘", CAUSE_EVIDENCE: "원인 근거", CAUSE_CONFIDENCE: "원인 신뢰도", THREAT: "위협(Threat)",
@@ -28,7 +53,7 @@ const FL = {
   CORRECTIVE_ACTION: "시정조치", PREVENTIVE_ACTION: "예방조치", ENGINEERING_CONTROL: "공학적 대책", ADMINISTRATIVE_CONTROL: "관리적 대책", INSPECTION_IMPROVEMENT: "검사 개선", MAINTENANCE_IMPROVEMENT: "정비 개선",
   TRAINING_IMPROVEMENT: "교육 개선", REGULATION_CHANGE: "규정 변경", LESSON_LEARNED: "교훈", APPLICABILITY: "적용성", RECOMMENDED_ACTION: "권고조치"
 };
-// 등급별 문서 양식 (상세·인쇄 공통)
+// 신뢰도별 문서 양식 (상세·인쇄 공통)
 const DOC_SECTIONS = {
   A: [
     ["사고 경위 (6하원칙)", ["WHO", "WHEN_DETAIL", "WHERE_DETAIL", "WHAT", "HOW", "IMPACT", "ACCIDENT_SEQUENCE", "OPERATION_MODE", "WORK_ACTIVITY", "PROCESS_AREA"]],
@@ -72,6 +97,7 @@ function enrich(o) {
   o.tags = (o.TAGS || "").split(";").filter(Boolean);
   o.tagSet = new Set(o.tags);
   o.fatal = o.tagSet.has("CS_FATALITY") || /사망/.test(o.IMPACT || "");
+  o.dmg = dmgOf(o);
   o._hay = null;
   return o;
 }
@@ -89,7 +115,8 @@ function buildAll() {
 }
 const gradeCounts = (arr) => { const o = { A: 0, B: 0, C: 0 }; arr.forEach((c) => (o[c.grade] = (o[c.grade] || 0) + 1)); return o; };
 const tagLabel = (code) => (TAG_DICT[code] ? TAG_DICT[code].l : code);
-const gradeBadge = (g) => `<span class="gr gr-${g}" title="${esc(GRADE[g].desc)}">${g}</span>`;
+const dmgBadge = (c) => `<span class="dm dm-${c.dmg}" title="피해 규모: ${esc(DMG[c.dmg].name)} — ${esc(DMG[c.dmg].desc)}">${esc(DMG[c.dmg].name)}</span>`;
+const gradeBadge = (g) => `<span class="gr gr-${g}" title="자료 신뢰도 ${g} (${esc(GRADE[g].short)}) — ${esc(GRADE[g].desc)} · 사고 피해 크기와는 무관합니다">신뢰 ${g}</span>`;
 function tagChips(c, groups, limit) {
   return c.tags.filter((t) => !groups || groups.includes((TAG_DICT[t] || {}).g)).slice(0, limit || 12).map((t) => `<button type="button" class="tg tg-${t.split("_")[0]}" data-tag="${t}">${esc(tagLabel(t))}</button>`).join("");
 }
@@ -108,10 +135,10 @@ function csvDownload(name, rows) {
 // =====================================================================
 // 조건(COND) — 대화·칩·직접선택이 모두 이 한 곳을 바꾼다
 // =====================================================================
-const blankCond = () => ({ grade: "", region: "", country: "", yearFrom: null, yearTo: null, fatal: false, tags: [], terms: [], exTags: [], exTerms: [] });
+const blankCond = () => ({ grade: "", dmg: "", region: "", country: "", yearFrom: null, yearTo: null, fatal: false, tags: [], terms: [], exTags: [], exTerms: [] });
 let COND = blankCond();
 let HISTORY = [];
-const LIST = { strict: true, prevN: null, prevParts: [], page: 1, sort: "rel", selected: new Set(), results: [], baseCounts: { A: 0, B: 0, C: 0 } };
+const LIST = { strict: true, prevN: null, prevParts: [], page: 1, sort: "rel", selected: new Set(), results: [], baseCounts: { A: 0, B: 0, C: 0 }, dmgCounts: {} };
 
 function pushHistory() { /* 구버전 호환용(미사용): 단계 기록은 commitState()가 담당 */ }
 // 한 단계가 끝날 때마다 "조건 + 대화 길이 + 추천버튼 + 정렬"을 통째로 저장 → 되돌리기는 대화까지 함께 돌아간다
@@ -169,7 +196,7 @@ async function resetWithConfirm() {
   if (ok) hardReset();
   else { CHAT.log.push({ who: "bot", html: "초기화를 취소했습니다. 이어서 진행하세요." }); renderChat(); }
 }
-function condEmpty(c) { return !(c.grade || c.region || c.country || c.yearFrom || c.yearTo || c.fatal || c.tags.length || c.terms.length || c.exTags.length || c.exTerms.length); }
+function condEmpty(c) { return !(c.grade || c.dmg || c.region || c.country || c.yearFrom || c.yearTo || c.fatal || c.tags.length || c.terms.length || c.exTags.length || c.exTerms.length); }
 
 function computeResults() {
   const noGrade = Object.assign({}, COND, { grade: "" });
@@ -177,11 +204,17 @@ function computeResults() {
   let r = NL.rank(noGrade, ALL);
   if (COND.exTags.length) r = r.filter((x) => !COND.exTags.some((t) => x.c.tagSet.has(t)));
   if (COND.exTerms.length) r = r.filter((x) => !COND.exTerms.some((w) => NL.textHit(x.c, w)));
-  LIST.baseCounts = gradeCounts(r.map((x) => x.c));
+  // 신뢰도 탭 건수는 '피해 규모 조건'을, 피해 규모 탭 건수는 '신뢰도 조건'을 반영해 센다
+  LIST.baseCounts = gradeCounts(r.filter((x) => !COND.dmg || x.c.dmg === COND.dmg).map((x) => x.c));
+  const dc = {}; DMGS.forEach((k) => (dc[k] = 0));
+  r.forEach((x) => { if (!COND.grade || x.c.grade === COND.grade) dc[x.c.dmg] = (dc[x.c.dmg] || 0) + 1; });
+  LIST.dmgCounts = dc;
   if (COND.grade) r = r.filter((x) => x.c.grade === COND.grade);
+  if (COND.dmg) r = r.filter((x) => x.c.dmg === COND.dmg);
   const so = LIST.sort;
   if (so === "new") r = r.slice().sort((a, b) => (b.c.sortDate || "").localeCompare(a.c.sortDate || ""));
   else if (so === "grade") r = r.slice().sort((a, b) => a.c.grade.localeCompare(b.c.grade) || a.tier - b.tier || b.score - a.score);
+  else if (so === "dmg") r = r.slice().sort((a, b) => DMGS.indexOf(a.c.dmg) - DMGS.indexOf(b.c.dmg) || a.tier - b.tier || b.score - a.score);
   LIST.results = r;
   LIST.page = 1;
 }
@@ -200,6 +233,7 @@ function mergeParsed(p) {
   if (p.country) c.country = p.country;
   if (p.yearFrom || p.yearTo) { c.yearFrom = p.yearFrom; c.yearTo = p.yearTo; }
   if (p.fatal) c.fatal = true;
+  if (p.dmg) c.dmg = p.dmg;
   p.tags.forEach((t) => { if (!c.tags.includes(t)) c.tags.push(t); c.exTags = c.exTags.filter((x) => x !== t); });
   p.terms.forEach((w) => { if (!c.terms.includes(w)) c.terms.push(w); });
 }
@@ -269,10 +303,10 @@ function afterChange(prefix) {
 
 function describeCond() {
   const c = COND, a = [];
-  if (c.grade) a.push(c.grade + "등급"); if (c.region) a.push(c.region); if (c.country && c.country !== "대한민국") a.push(countryName(c.country));
+  if (c.grade) a.push("신뢰도 " + c.grade); if (c.region) a.push(c.region); if (c.country && c.country !== "대한민국") a.push(countryName(c.country));
   if (c.yearFrom || c.yearTo) a.push(c.yearFrom && c.yearTo ? (c.yearFrom === c.yearTo ? c.yearFrom + "년" : c.yearFrom + "~" + c.yearTo + "년") : c.yearFrom ? c.yearFrom + "년 이후" : c.yearTo + "년 이전");
   c.tags.forEach((t) => a.push(tagLabel(t))); c.terms.forEach((w) => a.push(w)); if (c.fatal) a.push("사망");
-  c.exTags.forEach((t) => a.push("제외:" + tagLabel(t))); c.exTerms.forEach((w) => a.push("제외:" + w));
+  if (c.dmg) a.push("피해 " + DMG[c.dmg].name); c.exTags.forEach((t) => a.push("제외:" + tagLabel(t))); c.exTerms.forEach((w) => a.push("제외:" + w));
   return a.join(" · ");
 }
 
@@ -291,7 +325,8 @@ function suggestChips() {
     groups.push({ ent, q, items: tc.map(([code, n]) => ({ label: `${tagLabel(code)} ${fmt(n)}`, kind: "tag", run: () => addTag(code) })) });
   });
   if (!COND.region) { const d = res.filter((c) => c.region === "국내").length, o = res.length - d; if (d && o) groups.push({ ent: 0.65, q: "국내/해외 중 어디를 볼까요?", items: [{ label: `국내 ${fmt(d)}`, kind: "geo", run: () => setCond({ region: "국내" }) }, { label: `해외 ${fmt(o)}`, kind: "geo", run: () => setCond({ region: "해외" }) }] }); }
-  if (!COND.grade) { const bc = LIST.baseCounts; const items = GRADES.filter((g) => bc[g]).map((g) => ({ label: `${g}등급(${GRADE[g].short}) ${fmt(bc[g])}`, kind: "grade", run: () => setCond({ grade: g }) })); if (items.length > 1) groups.push({ ent: 0.6, q: "자료 등급은요? (A=상세조사 · 원인·대책 풍부)", items }); }
+  if (!COND.grade) { const bc = LIST.baseCounts; const items = GRADES.filter((g) => bc[g]).map((g) => ({ label: `신뢰도 ${g}(${GRADE[g].short}) ${fmt(bc[g])}`, kind: "grade", run: () => setCond({ grade: g }) })); if (items.length > 1) groups.push({ ent: 0.6, q: "자료 신뢰도은요? (A=상세조사 · 원인·대책 풍부)", items }); }
+  if (!COND.dmg) { const dc = LIST.dmgCounts || {}; const items = DMGS.filter((k) => dc[k]).map((k) => ({ label: `피해 ${DMG[k].name} ${fmt(dc[k])}`, kind: "dmg", run: () => setCond({ dmg: k }) })); if (items.length > 1) groups.push({ ent: 0.55, q: "피해 규모는요? (사고가 얼마나 컸는지)", items }); }
   if (!COND.yearFrom && !COND.yearTo) { const y0 = new Date().getFullYear(); const n5 = res.filter((c) => c.year && c.year >= y0 - 5).length; if (n5 && n5 < res.length) groups.push({ ent: 0.5, q: "기간은요?", items: [{ label: `최근 5년 ${fmt(n5)}`, kind: "year", run: () => setCond({ yearFrom: y0 - 5, yearTo: y0 }) }] }); }
   groups.sort((a, b) => b.ent - a.ent);
   const top = groups.slice(0, 2);
@@ -304,7 +339,7 @@ function relaxChips() {
   if (c.yearFrom || c.yearTo) out.push({ label: "연도 조건 빼기", kind: "relax", run: () => setCond({ yearFrom: null, yearTo: null }) });
   if (c.fatal) out.push({ label: "사망 조건 빼기", kind: "relax", run: () => setCond({ fatal: false }) });
   if (c.region || c.country) out.push({ label: "지역 조건 빼기", kind: "relax", run: () => setCond({ region: "", country: "" }) });
-  if (c.grade) out.push({ label: "등급 조건 빼기", kind: "relax", run: () => setCond({ grade: "" }) });
+  if (c.grade) out.push({ label: "신뢰도 조건 빼기", kind: "relax", run: () => setCond({ grade: "" }) });
   c.terms.forEach((w) => out.push({ label: `‘${w}’ 빼기`, kind: "relax", run: () => { pushHistory(); COND.terms = COND.terms.filter((x) => x !== w); afterChange(); } }));
   c.tags.forEach((t) => out.push({ label: `${tagLabel(t)} 빼기`, kind: "relax", run: () => { pushHistory(); COND.tags = COND.tags.filter((x) => x !== t); afterChange(); } }));
   return out.slice(0, 6);
@@ -337,6 +372,7 @@ function renderConds() {
   if (c.country) items.push(["country", countryName(c.country), ""]);
   if (c.yearFrom || c.yearTo) items.push(["year", c.yearFrom && c.yearTo ? (c.yearFrom === c.yearTo ? c.yearFrom + "년" : c.yearFrom + "~" + c.yearTo + "년") : c.yearFrom ? c.yearFrom + "년 이후" : c.yearTo + "년 이전", ""]);
   if (c.fatal) items.push(["fatal", "사망 사고", ""]);
+  if (c.dmg) items.push(["dmg", "피해 규모: " + DMG[c.dmg].name, ""]);
   c.tags.forEach((t) => items.push(["tag:" + t, tagLabel(t), (TAG_DICT[t] || {}).g]));
   c.terms.forEach((w) => items.push(["term:" + w, "“" + w + "”", "키워드"]));
   c.exTags.forEach((t) => items.push(["extag:" + t, "제외 " + tagLabel(t), ""]));
@@ -344,7 +380,7 @@ function renderConds() {
   el.innerHTML = items.length ? items.map(([k, l, g]) => `<span class="cchip">${g ? `<i>${esc(g)}</i>` : ""}${esc(l)}<button type="button" data-k="${esc(k)}" aria-label="${esc(l)} 조건 제거">×</button></span>`).join("") + `<button type="button" class="btn btn-text" id="ar-clear">모두 지우기</button>` : `<span class="hint-text">적용된 조건이 없습니다 (전체 사례)</span>`;
   el.querySelectorAll("button[data-k]").forEach((b) => b.addEventListener("click", () => {
     pushHistory(); const k = b.dataset.k;
-    if (k === "region") COND.region = ""; else if (k === "country") COND.country = ""; else if (k === "year") COND.yearFrom = COND.yearTo = null; else if (k === "fatal") COND.fatal = false;
+    if (k === "region") COND.region = ""; else if (k === "country") COND.country = ""; else if (k === "year") COND.yearFrom = COND.yearTo = null; else if (k === "fatal") COND.fatal = false; else if (k === "dmg") COND.dmg = "";
     else if (k.startsWith("tag:")) COND.tags = COND.tags.filter((x) => x !== k.slice(4)); else if (k.startsWith("term:")) COND.terms = COND.terms.filter((x) => x !== k.slice(5));
     else if (k.startsWith("extag:")) COND.exTags = COND.exTags.filter((x) => x !== k.slice(6)); else if (k.startsWith("exterm:")) COND.exTerms = COND.exTerms.filter((x) => x !== k.slice(7));
     CHAT.log.push({ who: "me", html: "조건 제거: " + esc(b.parentElement.textContent.replace("×", "").trim()) }); afterChange();
@@ -358,9 +394,15 @@ function renderConds() {
 function renderGradeTabs() {
   const bc = LIST.baseCounts, tot = bc.A + bc.B + bc.C;
   $("grade-tabs").innerHTML = `<button type="button" class="gtab ${!COND.grade ? "on" : ""}" data-g=""><b>전체</b><span>${fmt(tot)}건</span></button>` +
-    GRADES.map((g) => `<button type="button" class="gtab gtab-${g} ${COND.grade === g ? "on" : ""}" data-g="${g}"><b>${g}등급 <em>${GRADE[g].short}</em></b><span>${fmt(bc[g])}건</span></button>`).join("");
+    GRADES.map((g) => `<button type="button" class="gtab gtab-${g} ${COND.grade === g ? "on" : ""}" data-g="${g}"><b>신뢰도 ${g} <em>${GRADE[g].short}</em></b><span>${fmt(bc[g])}건</span></button>`).join("");
   $("grade-tabs").querySelectorAll(".gtab").forEach((b) => b.addEventListener("click", () => { pushHistory(); COND.grade = b.dataset.g; computeResults(); renderConds(); renderList(); commitState(); }));
-  $("grade-note").innerHTML = COND.grade ? `<b>${GRADE[COND.grade].name}</b> — ${esc(GRADE[COND.grade].desc)}. 인쇄·요약: ${esc(GRADE[COND.grade].doc)}` : `등급을 누르면 해당 등급만 검색·인쇄·요약합니다. <span class="hint-text">A=상세조사(고신뢰) · B=중간 · C=요약형(원인·대책 제한)</span>`;
+  $("grade-note").innerHTML = COND.grade ? `<b>${GRADE[COND.grade].name}</b> — ${esc(GRADE[COND.grade].desc)}. 인쇄·요약: ${esc(GRADE[COND.grade].doc)}` : `<span class="hint-text">신뢰도 = 자료가 얼마나 상세한가 (A 정밀 · B 표준 · C 요약). 사고가 얼마나 컸는지와는 무관합니다.</span>`;
+  // 피해 규모 탭
+  const dc = LIST.dmgCounts || {}, dt = DMGS.reduce((a, k) => a + (dc[k] || 0), 0), dh = $("dmg-tabs"); if (!dh) return;
+  dh.innerHTML = `<button type="button" class="gtab dtab ${!COND.dmg ? "on" : ""}" data-d=""><b>전체</b><span>${fmt(dt)}건</span></button>` +
+    DMGS.map((k) => `<button type="button" class="gtab dtab dtab-${k} ${COND.dmg === k ? "on" : ""}" data-d="${k}" title="${esc(DMG[k].desc)}"><b>${DMG[k].name}</b><span>${fmt(dc[k] || 0)}건</span></button>`).join("");
+  dh.querySelectorAll(".dtab").forEach((b) => b.addEventListener("click", () => { pushHistory(); COND.dmg = b.dataset.d; computeResults(); renderConds(); renderList(); commitState(); }));
+  const dn = $("dmg-note"); if (dn) dn.innerHTML = COND.dmg ? `<b>피해 규모 ${DMG[COND.dmg].name}</b> — ${esc(DMG[COND.dmg].desc)}` : `<span class="hint-text">피해 규모 = 사고가 얼마나 컸는가 (대형 · 사망 · 부상·환경 · 설비·재산). 자료 신뢰도와는 별개입니다.</span>`;
 }
 
 function renderList() {
@@ -374,7 +416,7 @@ function renderList() {
     <article class="case gcase-${c.grade}" data-id="${esc(c.id)}">
       <label class="case-check"><input type="checkbox" class="row-check" data-id="${esc(c.id)}" ${LIST.selected.has(c.id) ? "checked" : ""} aria-label="선택"></label>
       <div class="case-body">
-        <div class="case-head">${gradeBadge(c.grade)}<span class="case-id">${esc(c.id)}</span><span class="case-meta">${esc(countryName(c.COUNTRY))}${c.ACCIDENT_DATE ? " · " + esc(c.ACCIDENT_DATE) : ""}${c.ACCIDENT_TYPE ? " · " + esc(c.ACCIDENT_TYPE) : ""}</span>
+        <div class="case-head">${gradeBadge(c.grade)}${dmgBadge(c)}<span class="case-id">${esc(c.id)}</span><span class="case-meta">${esc(countryName(c.COUNTRY))}${c.ACCIDENT_DATE ? " · " + esc(c.ACCIDENT_DATE) : ""}${c.ACCIDENT_TYPE ? " · " + esc(c.ACCIDENT_TYPE) : ""}</span>
           ${(COND.tags.length || COND.terms.length) ? `<span class="tier tier-${tier}">${tier === 1 ? "조건 모두 일치" : "일부 일치"}</span>` : ""}${c.fatal ? `<span class="fatal">사망</span>` : ""}</div>
         <div class="case-sum">${esc(c.ACCIDENT_SUMMARY || "")}</div>
         <div class="case-tags">${tagChips(c, ["설비", "작업유형", "사고유형", "허가유형"], 6)}</div>
@@ -396,7 +438,7 @@ function updateActions() {
 }
 
 function greet() {
-  botSay(`안녕하세요. 찾으시는 사고를 <b>문장으로</b> 말씀해 주세요. 제가 조건으로 풀어서 건수를 알려드리고, 더 좁힐 질문을 드리겠습니다.<br><span class="hint-text">예) 탱크 내부 용접 중 질식한 해외 사망사고 · 국내 펌프 정비 중 끼임 · A등급 배관 누출</span>`, []);
+  botSay(`안녕하세요. 찾으시는 사고를 <b>문장으로</b> 말씀해 주세요. 제가 조건으로 풀어서 건수를 알려드리고, 더 좁힐 질문을 드리겠습니다.<br><span class="hint-text">예) 탱크 내부 용접 중 질식한 해외 사망사고 · 국내 펌프 정비 중 끼임 · 신뢰도 A 배관 누출</span>`, []);
   commitState();
 }
 
@@ -413,7 +455,7 @@ function initSearchView() {
   $("act-print").addEventListener("click", () => openPrint("detail"));
   $("act-brief").addEventListener("click", () => openPrint("brief"));
   $("act-report").addEventListener("click", () => openPrint("report"));
-  $("act-csv").addEventListener("click", () => { const ids = [...LIST.selected]; csvDownload("사고사례_선택.csv", [["등급", "사고ID", "국가", "사고일", "사고유형", "사고개요", "직접원인", "시정조치", "출처문서", "분류태그"]].concat(ids.map((id) => { const c = BYID.get(id); return [c.grade, c.id, countryName(c.COUNTRY), c.ACCIDENT_DATE, c.ACCIDENT_TYPE, c.ACCIDENT_SUMMARY, c.IMMEDIATE_CAUSE, c.CORRECTIVE_ACTION, c.SOURCE_DOCUMENT, c.tags.map(tagLabel).join("; ")]; }))); });
+  $("act-csv").addEventListener("click", () => { const ids = [...LIST.selected]; csvDownload("사고사례_선택.csv", [["자료신뢰도", "피해규모", "사고ID", "국가", "사고일", "사고유형", "사고개요", "직접원인", "시정조치", "출처문서", "분류태그"]].concat(ids.map((id) => { const c = BYID.get(id); return [c.grade, DMG[c.dmg].name, c.id, countryName(c.COUNTRY), c.ACCIDENT_DATE, c.ACCIDENT_TYPE, c.ACCIDENT_SUMMARY, c.IMMEDIATE_CAUSE, c.CORRECTIVE_ACTION, c.SOURCE_DOCUMENT, c.tags.map(tagLabel).join("; ")]; }))); });
   // 직접 선택(보조)
   const cs = [...new Set(ALL.map((c) => c.COUNTRY).filter(Boolean))].sort();
   $("f-country").innerHTML = `<option value="">전체</option>` + cs.map((c) => `<option value="${esc(c)}">${esc(countryName(c))}</option>`).join("");
@@ -440,7 +482,7 @@ function goSearch(patch, say) {
 }
 
 // =====================================================================
-// 상세 (등급별 양식)
+// 상세 (신뢰도별 양식)
 // =====================================================================
 function fieldRows(c, keys) {
   return keys.filter((k) => c[k]).map((k) => `<div class="fr"><div class="fk">${esc(FL[k] || k)}</div><div class="fv">${esc(c[k]).replace(/\n/g, "<br>")}</div></div>`).join("");
@@ -464,9 +506,9 @@ function renderDetail(id) {
   const sim = g !== "A" ? similarAB(c, 5) : similarAB(c, 3);
   root.innerHTML = `
     <div class="detail-top gcase-${g}">
-      <div class="dt-head">${gradeBadge(g)}<span class="case-id">${esc(c.id)}</span><span class="case-meta">${esc(countryName(c.COUNTRY))}${c.STATE ? " · " + esc(c.STATE) : ""}${c.CITY ? " · " + esc(c.CITY) : ""}${c.ACCIDENT_DATE ? " · " + esc(c.ACCIDENT_DATE) : ""}</span>${c.fatal ? `<span class="fatal">사망</span>` : ""}</div>
+      <div class="dt-head">${gradeBadge(g)}${dmgBadge(c)}<span class="case-id">${esc(c.id)}</span><span class="case-meta">${esc(countryName(c.COUNTRY))}${c.STATE ? " · " + esc(c.STATE) : ""}${c.CITY ? " · " + esc(c.CITY) : ""}${c.ACCIDENT_DATE ? " · " + esc(c.ACCIDENT_DATE) : ""}</span>${c.fatal ? `<span class="fatal">사망</span>` : ""}</div>
       <h1 class="dt-sum">${esc(c.ACCIDENT_SUMMARY)}</h1>
-      <div class="btn-row"><button class="btn" id="d-print">이 사례 인쇄(${g}등급 양식)</button><button class="btn" id="d-brief">1페이지 요약</button></div>
+      <div class="btn-row"><button class="btn" id="d-print">이 사례 인쇄(신뢰도 ${g} 양식)</button><button class="btn" id="d-brief">1페이지 요약</button></div>
     </div>
     <div class="grade-note gn-${g}"><b>${GRADE[g].name} — ${esc(GRADE[g].short)}</b> · ${esc(GRADE[g].desc)}${g === "C" ? `<br>이 사례는 요약형이라 원인·대책 항목이 거의 없습니다. 아래 “원인·대책을 확인할 수 있는 유사 A/B 사례”를 함께 참고하세요.` : ""}</div>
     <div class="detail-grid"><div>${secs || `<div class="empty">표시할 상세 항목이 없습니다.</div>`}

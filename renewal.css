@@ -8,7 +8,7 @@
   --paper:#ececec; --panel:#f8f8f8; --white:#fff;
   --line:#cfcfcf; --line-soft:#e0e0e0;
   /* 색은 아이콘 전용 */
-  --gA:#e03a30; --gB:#f0a500; --gC:#8d8d8d; --ok:#17a673; --warn:#f0a500; --bad:#e03a30;
+  --gA:#1f2937; --gB:#5b6471; --gC:#8d949e; --ok:#17a673; --warn:#f0a500; --bad:#e03a30;
   --gA-bg:transparent; --gB-bg:transparent; --gC-bg:transparent;
   --color-text:var(--ink); --color-text-muted:var(--ink-2);
   --color-bg:var(--paper); --color-surface:var(--panel); --color-border:var(--line);
@@ -112,8 +112,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink);min-height:0}
 .tier-1{color:var(--ink)!important;border-color:var(--ink)!important}
 .fatal{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:2px;padding:0 8px;font-size:12.5px;font-weight:700;height:22px}
 .fatal::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--bad)}
-.gr{min-width:22px;height:22px;border-radius:2px;font-size:12.5px;font-weight:800;color:#fff;letter-spacing:0}
-.gr-A{background:var(--gA)} .gr-B{background:var(--gB);color:#111} .gr-C{background:var(--gC)}
+.gr{min-width:22px;height:22px;padding:0 6px;border-radius:2px;font-size:12px;white-space:nowrap;font-weight:800;color:#fff;letter-spacing:0}
+.gr-A{background:var(--gA)} .gr-B{background:var(--gB)} .gr-C{background:var(--gC)}
 .gr-N,.gr-P{background:var(--ink)}
 .st-reg,.st-new{border-color:var(--ok)!important;color:var(--ink)!important}
 .toast{background:var(--ink)!important;color:#fff!important;border-radius:2px!important;border:0!important}
@@ -465,3 +465,28 @@ body.hc a{text-decoration:underline}
 .kosha-sec .k-row{cursor:pointer}
 .kosha-sec .k-row:hover td{background:rgba(0,0,0,.05)}
 .kosha-sec .bar-t{height:8px}
+
+/* ---- 자료 신뢰도(회색 계열) · 피해 규모(색) 구분 ---- */
+.dm{display:inline-flex;align-items:center;height:22px;padding:0 8px;margin-left:4px;border:1px solid;border-radius:2px;font-size:12px;font-weight:700;white-space:nowrap}
+.dm-major{background:#7f1d1d;color:#fff;border-color:#7f1d1d}
+.dm-fatal{background:#e03a30;color:#fff;border-color:#e03a30}
+.dm-injury{background:#fff4dc;color:#7a4b00;border-color:#f0a500}
+.dm-property{background:#eef0f4;color:#374151;border-color:#c5cad3}
+.dm-none{background:#fff;color:#6b7280;border-color:#d1d5db}
+.axis-lab{margin:12px 0 4px;font-size:12.5px;color:var(--ink-3,#666)}
+.axis-lab b{color:var(--ink,#111);margin-right:6px}
+.dtab b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#d1d5db}
+.dtab-major b::before{background:#7f1d1d}.dtab-fatal b::before{background:#e03a30}.dtab-injury b::before{background:#f0a500}.dtab-property b::before{background:#9aa5b5}
+.dtab.on{outline:0}
+
+/* ---- 사고 검색 대화창: 다른 영역과 구분되는 차분한 배경 ---- */
+.chat-card{background:#edf1f6;border-color:#c7d1de}
+.chat-card .chat-head{background:#e2e9f2;border-bottom-color:#c7d1de}
+.chat-card .bubble{background:#fff}
+.chat-card .msg-me .bubble{background:var(--ink)}
+.chat-card .chat-form input{background:#fff}
+.chat-howto{list-style:none;margin:0;padding:12px 18px 4px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:13px;color:var(--ink-2,#333)}
+.chat-howto li{display:flex;gap:8px;align-items:flex-start;line-height:1.45}
+.chat-howto b{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.chat-howto em{display:block;font-style:normal;color:var(--ink-3,#666);font-size:12px;margin-top:2px}
+@media (max-width:760px){.chat-howto{grid-template-columns:1fr}}

@@ -19,7 +19,7 @@
       <div class="bar-l">${esc(l)}</div><div class="bar-t"><div class="bar-f${o.accent ? " acc" : ""}" style="width:${(v / mx) * 100}%"></div></div>
       <div class="bar-n">${fmt(v)} <small>${pct(v, total)}%</small></div></button>`).join("");
   }
-  // 연도별 세로 막대(등급 누적)
+  // 연도별 세로 막대(신뢰도 누적)
   function yearCols(arr, y0, y1, o) {
     o = o || {};
     const ym = {};
@@ -35,7 +35,7 @@
     return `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${seg})"><div class="donut-in">${centre}</div></div><div class="legend">${parts.map(([l, v, col]) => `<div><i class="lg-dot" style="background:${col}"></i>${esc(l)} <b>${fmt(v)}</b> <small>${pct(v, tot)}%</small></div>`).join("")}</div></div>`;
   }
   const GCOL = { A: "var(--gA)", B: "var(--gB)", C: "var(--gC)" };
-  const gradeParts = (arr) => { const gc = gradeCounts(arr); return GRADES.map((g) => [g + "등급 · " + GRADE[g].short, gc[g], GCOL[g]]); };
+  const gradeParts = (arr) => { const gc = gradeCounts(arr); return GRADES.map((g) => ["신뢰도 " + g + " · " + GRADE[g].short, gc[g], GCOL[g]]); };
 
   function wireTags(root, say) {
     root.querySelectorAll("[data-tag]").forEach((b) => b.addEventListener("click", () => addTag(b.dataset.tag, say)));
@@ -75,8 +75,8 @@
         <section><h4>인적·조직 요인</h4>${bars(top(arr, "HF", 6), n)}</section>
         <section><h4>관련 설비</h4>${bars(top(arr, "EQ", 6), n)}</section>
         <section><h4>작업 유형</h4>${bars(top(arr, "WK", 6), n)}</section>
-        <section><h4>등급 구성</h4>${donut(gradeParts(arr), fmt(n))}</section>
-        <section class="wide"><h4>연도별 발생 추이 <small>(최근 25년 범위, 등급별 누적)</small></h4>${yearCols(arr, Math.min(y0, yearNow - 24), yearNow, { small: true })}</section>
+        <section><h4>신뢰도 구성</h4>${donut(gradeParts(arr), fmt(n))}</section>
+        <section class="wide"><h4>연도별 발생 추이 <small>(최근 25년 범위, 신뢰도별 누적)</small></h4>${yearCols(arr, Math.min(y0, yearNow - 24), yearNow, { small: true })}</section>
       </div>`;
     box.open = wasOpen;
     wireTags(box);
@@ -134,22 +134,22 @@
 
     root.innerHTML = `
     <div class="dash-scope card"><b>분석 범위</b>
-      <label>등급 <select id="ds-g"><option value="">전체</option>${GRADES.map((g) => `<option value="${g}" ${DS.grade === g ? "selected" : ""}>${g}등급</option>`).join("")}</select></label>
+      <label>신뢰도 <select id="ds-g"><option value="">전체</option>${GRADES.map((g) => `<option value="${g}" ${DS.grade === g ? "selected" : ""}>신뢰도 ${g}</option>`).join("")}</select></label>
       <label>지역 <select id="ds-r"><option value="">전체</option><option ${DS.region === "국내" ? "selected" : ""}>국내</option><option ${DS.region === "해외" ? "selected" : ""}>해외</option></select></label>
       <label>발생연도 <select id="ds-y"><option value="0">전체</option>${[2020, 2015, 2010, 2000, 1990].map((y) => `<option value="${y}" ${DS.from === y ? "selected" : ""}>${y}년 이후</option>`).join("")}</select></label>
       <span class="hint-text">범위를 바꾸면 아래 모든 통계가 다시 계산됩니다.</span>
       <button type="button" class="btn btn-sm" id="ds-csv">통계표 CSV</button></div>
     <div class="dash-kpis">
       <div class="kpi"><b>${fmt(n)}</b><span>분석 대상 사례</span></div>
-      ${GRADES.map((g) => `<button type="button" class="kpi kpi-${g}" data-p='${JSON.stringify({ grade: g })}'><b>${fmt(gc[g])}</b><span>${g}등급 · ${GRADE[g].short} (${pct(gc[g], n)}%)</span></button>`).join("")}
+      ${GRADES.map((g) => `<button type="button" class="kpi kpi-${g}" data-p='${JSON.stringify({ grade: g })}'><b>${fmt(gc[g])}</b><span>신뢰도 ${g} · ${GRADE[g].short} (${pct(gc[g], n)}%)</span></button>`).join("")}
       <button type="button" class="kpi" data-p='${JSON.stringify({ region: "국내" })}'><b>${fmt(dom)}</b><span>국내 (${pct(dom, n)}%)</span></button>
       <div class="kpi"><b>${fmt(fatal)}</b><span>사망 사고 (${pct(fatal, n)}%)</span></div>
       <div class="kpi"><b>${fmt(arr.filter((c) => c.year && c.year >= yearNow - 4).length)}</b><span>최근 5년 등록</span></div></div>
     ${sec("경영 요약", `<ul class="insight">${insights(arr, n).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`, "wide")}
     <div class="dash-grid">
-      ${sec("등급 구성", donut(gradeParts(arr), fmt(n)))}
+      ${sec("신뢰도 구성", donut(gradeParts(arr), fmt(n)))}
       ${sec("국내 · 해외 구성", donut([["국내", dom, "var(--ink)"], ["해외", n - dom, "var(--line-2, #bbb)"]], fmt(n)))}
-      ${sec(`연도별 발생 건수 <small>(${y0}~${yearNow}, 등급별 누적)</small>`, yearCols(arr, y0, yearNow), "wide", "막대를 누르면 해당 연도의 사례 검색으로 이동합니다.")}
+      ${sec(`연도별 발생 건수 <small>(${y0}~${yearNow}, 신뢰도별 누적)</small>`, yearCols(arr, y0, yearNow), "wide", "막대를 누르면 해당 연도의 사례 검색으로 이동합니다.")}
       ${sec("10년 단위 추이", `<div class="tbl-wrap"><table class="pp-tbl dash-tbl"><thead><tr><th>연대</th><th class="n">건수</th><th class="n">사망</th><th class="n">사망률</th></tr></thead><tbody>${Object.keys(dec).sort((a, b) => b - a).slice(0, 8).map((d) => `<tr><td>${d}년대</td><td class="n">${fmt(dec[d].n)}</td><td class="n">${fmt(dec[d].f)}</td><td class="n">${pct(dec[d].f, dec[d].n)}%</td></tr>`).join("")}</tbody></table></div>`, "", "사망률 = 사망 건수 ÷ 건수")}
       ${sec("국가별 상위 10", bars(cnRows.map(([k, v]) => [countryName(k), v, ""]), n))}
       ${grp("사고 유형 상위 12", "AT", 12)}
@@ -168,7 +168,7 @@
       ${sec("우선 관리 항목 — 작업유형 위험지수", riskHtml(riskTable(arr, "WK", 10), n), "wide")}
       ${sec("설비 × 사고유형 교차표", heat(arr, "EQ", "AT", 8, 8), "wide", "칸의 숫자는 두 분류가 함께 붙은 사례 수이며, 진할수록 많습니다. 칸을 누르면 두 조건으로 검색합니다.")}
       ${sec("작업유형 × 사고유형 교차표", heat(arr, "WK", "AT", 8, 8), "wide")}
-      ${sec("등급별 정보 충실도 <small>(항목이 채워진 비율)</small>", `<div class="tbl-wrap"><table class="pp-tbl"><thead><tr><th>항목</th>${GRADES.map((g) => `<th>${g}등급</th>`).join("")}</tr></thead><tbody>${keyFields.map(([k, l]) => `<tr><th>${l}</th>${GRADES.map((g) => { const v = fill(g, k); return `<td><div class="fillbar"><i style="width:${v}%"></i></div> ${v}%</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`, "wide", "충실도 = 해당 항목이 비어 있지 않은 건수 ÷ 등급 건수. C등급은 요약형이라 낮은 것이 정상입니다.")}
+      신뢰도 ${sec("신뢰도별 정보 충실도 <small>(항목이 채워진 비율)</small>", `<div class="tbl-wrap"><table class="pp-tbl"><thead><tr><th>항목</th>${GRADES.map((g) => `<th>${g}</th>`).join("")}</tr></thead><tbody>${keyFields.map(([k, l]) => `<tr><th>${l}</th>${GRADES.map((g) => { const v = fill(g, k); return `<td><div class="fillbar"><i style="width:${v}%"></i></div> ${v}%</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`, "wide", "충실도 = 해당 항목이 비어 있지 않은 건수 ÷ 신뢰도 건수. 신뢰도 C은 요약형이라 낮은 것이 정상입니다.")}
     </div>`;
     root.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => goSearch(JSON.parse(b.dataset.p), "대시보드에서 선택")));
     root.querySelectorAll("[data-tag]").forEach((b) => b.addEventListener("click", () => goSearch(Object.assign({ tags: [b.dataset.tag] }, DS.grade ? { grade: DS.grade } : {}, DS.region ? { region: DS.region } : {}), "대시보드에서 선택: " + tl(b.dataset.tag))));

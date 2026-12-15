@@ -47,9 +47,9 @@
   }
   const SIDE = [
     ["#/console", "개요 · 처리할 일", null],
-    ["#/upgrade", "승인함 (등급 상향)", "up"],
+    ["#/upgrade", "승인함 (신뢰도 상향)", "up"],
     ["#/admin?t=members", "회원·권한", "mem"],
-    ["#/admin?t=grades", "사고사례 등급", null],
+    ["#/admin?t=grades", "사고사례 신뢰도", null],
     ["#/admin?t=add", "사례 등록", null],
     ["#/admin?t=intake", "사고뉴스 후보 검토", "cand"],
     ["#/admin?t=news", "소식 작성·발행", null],
@@ -84,7 +84,7 @@
     const added = (OVR.added || []).length;
     const audit = DBX.list("audit").sort((a, b) => (b.t || "").localeCompare(a.t || "")).slice(0, 8);
 
-    // 데이터 품질: 등급별 충실도 = (원인·시정조치 항목이 채워진 건수) / (등급 건수)
+    // 데이터 품질: 신뢰도별 충실도 = (원인·시정조치 항목이 채워진 건수) / (신뢰도 건수)
     const q = ["A", "B", "C"].map((g) => {
       const arr = ALL.filter((x) => x.grade === g);
       const cause = arr.filter((x) => x.IMMEDIATE_CAUSE).length, act = arr.filter((x) => x.CORRECTIVE_ACTION).length, tg = arr.filter((x) => x.tags && x.tags.length).length;
@@ -101,7 +101,7 @@
       <div class="cs-head"><h1>관리 콘솔</h1><span class="hint-text">${E(AUTH.getUser() || "")} · ${isAd() ? "관리자" : "편집자"}</span><button type="button" class="btn dens-btn" id="dens">표 밀도: 편안</button></div>
       <h2 class="hint-text" style="margin:4px 0 0">오늘 처리할 일</h2>
       <div class="inbox">
-        ${ib("#/upgrade", c.up, "등급 상향 승인 대기", "승인함에서 처리")}
+        ${ib("#/upgrade", c.up, "신뢰도 상향 승인 대기", "승인함에서 처리")}
         ${ib("#/admin?t=intake", c.cand, "사고뉴스 후보 검토 대기", "후보를 검토·등록")}
         ${ib("#/admin?t=members", c.mem, "회원 가입 승인 대기", "회원·권한에서 처리")}
         ${ib("#/docs", c.docs, "태그 미지정 문서", "태그를 지정해야 연결됩니다")}
@@ -109,15 +109,15 @@
       </div>
       <div class="kpis">
         <div class="kpi main"><b>${fmt(tot)}건</b><span>전체 사고사례</span><small>이번 세션 신규 등록 ${fmt(added)}건 (등록 누적 / 전체 = ${pct(added, tot)})</small></div>
-        <div class="kpi"><b>${pct(gc.A, tot)}</b><span>A등급 비율</span><small>A ${fmt(gc.A)} ÷ 전체 ${fmt(tot)}</small></div>
-        <div class="kpi"><b>${ups.filter((u) => u.status === "승인").length}건</b><span>등급 상향 승인 누적</span><small>반려 ${ups.filter((u) => u.status === "반려").length}건</small></div>
+        <div class="kpi"><b>${pct(gc.A, tot)}</b><span>신뢰도 A 비율</span><small>A ${fmt(gc.A)} ÷ 전체 ${fmt(tot)}</small></div>
+        <div class="kpi"><b>${ups.filter((u) => u.status === "승인").length}건</b><span>신뢰도 상향 승인 누적</span><small>반려 ${ups.filter((u) => u.status === "반려").length}건</small></div>
         <div class="kpi"><b>${avg == null ? "-" : avg.toFixed(1) + "일"}</b><span>승인 평균 처리기간</span><small>Σ(처리일−신청일) ÷ 승인 건수</small></div>
         <div class="kpi"><b>${fmt(docList().length)}건</b><span>문서 DB</span><small>직접·간접 연결 대상</small></div>
       </div>
       <div class="cs-grid">
-        <div class="cs-card"><h2>데이터 품질 · 등급별 충실도</h2>
-          <table class="cs-tbl"><thead><tr><th>등급</th><th class="n">건수</th><th>원인 기재율</th><th>시정조치 기재율</th></tr></thead><tbody>${q.map(([g, n, ca, ac]) => `<tr><td>${gradeBadge(g)}</td><td class="n">${fmt(n)}</td><td><div class="bar" title="${pct(ca, n)}"><i style="width:${n ? (100 * ca / n) : 0}%"></i></div><small>${pct(ca, n)}</small></td><td><div class="bar" title="${pct(ac, n)}"><i style="width:${n ? (100 * ac / n) : 0}%"></i></div><small>${pct(ac, n)}</small></td></tr>`).join("")}</tbody></table>
-          <p class="hint-text">기재율 = 해당 항목이 비어 있지 않은 건수 ÷ 등급 건수. C등급은 요약형이라 낮은 것이 정상이며, B→A 상향 후보를 찾는 근거로 씁니다.</p></div>
+        <div class="cs-card"><h2>데이터 품질 · 신뢰도별 충실도</h2>
+          <table class="cs-tbl"><thead><tr><th>신뢰도</th><th class="n">건수</th><th>원인 기재율</th><th>시정조치 기재율</th></tr></thead><tbody>${q.map(([g, n, ca, ac]) => `<tr><td>${gradeBadge(g)}</td><td class="n">${fmt(n)}</td><td><div class="bar" title="${pct(ca, n)}"><i style="width:${n ? (100 * ca / n) : 0}%"></i></div><small>${pct(ca, n)}</small></td><td><div class="bar" title="${pct(ac, n)}"><i style="width:${n ? (100 * ac / n) : 0}%"></i></div><small>${pct(ac, n)}</small></td></tr>`).join("")}</tbody></table>
+          <p class="hint-text">기재율 = 해당 항목이 비어 있지 않은 건수 ÷ 신뢰도 건수. 신뢰도 C은 요약형이라 낮은 것이 정상이며, B→A 상향 후보를 찾는 근거로 씁니다.</p></div>
         <div class="cs-card"><h2>수집 회차 공백 감지 <small class="hint-text">(최근 14일, 기준 ${E(last || "-")})</small></h2>
           ${miss.length ? `<p>이 DB에 회차가 한 번도 없는 날: ${miss.map((d) => `<span class="chip-miss">${d}</span>`).join("")}</p><p class="hint-text">해당 일자 로그(.md)가 있으면 사고뉴스 후보 검토에서 가져오기로 보충하세요. 로그 파일 자체가 없었다면 그날 수집이 실패한 것이므로 점검이 필요합니다.</p>` : `<p><span class="chip-ok">누락 없음</span></p>`}
         </div>
@@ -151,7 +151,7 @@
     if (h.startsWith("#/console")) { show("console"); renderConsole(); }
     if (consoleMode) renderSide(h);
     if (h.startsWith("#/admin")) { const t = document.querySelector(`#admin-tabs [data-t="${ADMTAB}"]`); if (t && !t.classList.contains("on")) t.click(); const tabs = $$("admin-tabs"); if (tabs && consoleMode) tabs.style.display = "none"; else if (tabs) tabs.style.display = ""; }
-    if (h.startsWith("#/upgrade") || h.startsWith("#/admin")) { const ttl = document.querySelector("#view-" + (h.startsWith("#/upgrade") ? "upgrade" : "admin") + " .page-title"); if (ttl && consoleMode && h.startsWith("#/upgrade")) ttl.textContent = "승인함 · 등급 상향"; }
+    if (h.startsWith("#/upgrade") || h.startsWith("#/admin")) { const ttl = document.querySelector("#view-" + (h.startsWith("#/upgrade") ? "upgrade" : "admin") + " .page-title"); if (ttl && consoleMode && h.startsWith("#/upgrade")) ttl.textContent = "승인함 · 신뢰도 상향"; }
     if (h.startsWith("#/board") || h.startsWith("#/docs")) { const s = document.querySelector(".page-desc"); void s; }
     if (grp === "home" && (h === "#/" || h === "")) renderHomeStrip();
     window.scrollTo(0, 0);
@@ -169,7 +169,7 @@
     const rec = recentIds().map((id) => BYID.get(id)).filter(Boolean).slice(0, 3);
     let mine = rec;
     let mineTitle = "최근 본 사례";
-    if (!rec.length) { mineTitle = "주목 사례 (최근 A등급 사망사고)"; mine = ALL.filter((c) => c.grade === "A" && c.fatal).sort((a, b) => String(b.ACCIDENT_DATE || "").localeCompare(String(a.ACCIDENT_DATE || ""))).slice(0, 3); }
+    if (!rec.length) { mineTitle = "주목 사례 (최근 신뢰도 A 사망사고)"; mine = ALL.filter((c) => c.grade === "A" && c.fatal).sort((a, b) => String(b.ACCIDENT_DATE || "").localeCompare(String(a.ACCIDENT_DATE || ""))).slice(0, 3); }
     const added = (OVR.added || []).map((x) => BYID.get(x.ACCIDENT_ID)).filter(Boolean).slice(-3).reverse();
     const post = DBX.list("posts").sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
     el.innerHTML = `
@@ -245,7 +245,7 @@
   // ---------------------------------------------------------------- 둘러보기 3단계
   const STEPS = [
     ["대화로 찾기", "찾고 싶은 사고를 문장으로 말씀해 보세요. 예) “탱크 내부 용접 중 질식한 해외 사망사고”. 조건으로 풀어서 보여 드리고, 잘못 풀린 조건은 칩에서 바로 뺄 수 있습니다."],
-    ["등급(A·B·C) 이해하기", "A는 원인·대책까지 상세 조사된 사례, B는 중간, C는 요약형입니다. C 사례는 원인·대책이 제한되므로 상세 화면에서 유사한 A/B 사례를 함께 안내합니다."],
+    ["신뢰도(A·B·C) 이해하기", "A는 원인·대책까지 상세 조사된 사례, B는 중간, C는 요약형입니다. C 사례는 원인·대책이 제한되므로 상세 화면에서 유사한 A/B 사례를 함께 안내합니다."],
     ["연관 문서 지도", "사례 상세 아래쪽의 지도에서 관련 법령·코샤가이드·작업표준을 볼 수 있습니다. 실선은 직접 연관, 점선은 간접 연관입니다."]
   ];
   function tour(i) {

@@ -116,26 +116,28 @@
 <!-- ============ 사고 검색 (대화형) ============ -->
 <section id="view-search" class="view">
   <div class="hero2">
-    <div class="hero2-text"><h1>어떤 사고를<br>찾고 계신가요</h1><p class="hero2-sub">문장으로 말하면 조건으로 풀어 등급별로 찾습니다.</p>
-      <div class="hero-stats"><div><b id="hero-n">-</b><span>전체</span></div><div class="hs-A"><b id="hero-a">-</b><span>A 상세조사</span></div><div class="hs-B"><b id="hero-b">-</b><span>B 중간</span></div><div class="hs-C"><b id="hero-c">-</b><span>C 요약형</span></div></div></div>
+    <div class="hero2-text"><h1>어떤 사고를<br>찾고 계신가요</h1><p class="hero2-sub">찾고 싶은 사고를 문장으로 말하면, 조건으로 풀어 찾아 드립니다.</p>
+      <div class="hero-stats"><div><b id="hero-n">-</b><span>전체</span></div><div class="hs-A"><b id="hero-a">-</b><span>신뢰도 A 정밀</span></div><div class="hs-B"><b id="hero-b">-</b><span>신뢰도 B 표준</span></div><div class="hs-C"><b id="hero-c">-</b><span>신뢰도 C 요약</span></div></div></div>
     <img class="hero2-img" src="assets/img/illust_tankfarm.svg" alt="저유소 탱크와 매설 송유관을 단순화한 일러스트">
   </div>
 <div class="chat-card">
-    <div class="chat-head"><b>대화로 찾기 · AI 분석</b><span class="hint-text">한 입력창으로 사용합니다 — [보내기]는 데이터에서 찾기, [찾고 AI 분석]은 찾은 뒤 그 결과를 AI가 분석</span><span class="chat-tools"><label class="strict-sw" title="켜면 말씀하신 모든 조건에 맞는 사례만, 끄면 일부만 맞는 사례도 아래 순위에 포함합니다"><input type="checkbox" id="strict-sw" checked> 모든 조건 일치</label><button type="button" class="btn btn-text" id="btn-undo" title="직전 단계(대화 포함)로 돌아갑니다">↩ 이전 단계로</button><button type="button" class="btn btn-text" id="btn-reset" title="대화·조건을 모두 지웁니다(확인창 표시)">대화 초기화</button></span></div>
+    <div class="chat-head"><b>사고 검색 대화창</b><span class="hint-text">[보내기]는 데이터에서 찾기 · [찾고 AI 분석]은 찾은 결과를 AI가 분석</span><span class="chat-tools"><label class="strict-sw" title="켜면 말씀하신 모든 조건에 맞는 사례만, 끄면 일부만 맞는 사례도 아래 순위에 포함합니다"><input type="checkbox" id="strict-sw" checked> 모든 조건 일치</label><button type="button" class="btn btn-text" id="btn-undo" title="직전 단계(대화 포함)로 돌아갑니다">↩ 이전 단계로</button><button type="button" class="btn btn-text" id="btn-reset" title="대화·조건을 모두 지웁니다(확인창 표시)">대화 초기화</button></span></div>
+    <ol class="chat-howto"><li><b>1</b><span>찾고 싶은 사고를 <u>문장으로</u> 아래 입력칸에 적습니다 <em>예) 국내 펌프 정비 중 끼임 사고</em></span></li><li><b>2</b><span>나오는 <u>선택지 버튼</u>을 눌러 조건을 좁힙니다</span></li><li><b>3</b><span>목록은 [결과 보기], 원인 정리·점검항목은 [찾고 AI 분석]</span></li></ol>
     <div id="chat-log" class="chat-log" aria-live="polite"></div>
     <div id="chat-sugg" class="chat-sugg"></div>
     <form id="chat-form" class="chat-form"><input id="chat-input" type="text" autocomplete="off" placeholder="예: 탱크 내부 용접 중 질식한 해외 사망사고 최근 10년" aria-label="검색 대화 입력"><button type="submit" class="btn btn-primary">보내기</button></form>
-    <div class="examples"><span class="hint-text">예시</span><button type="button" class="ex">국내 펌프 정비 중 끼임 사고</button><button type="button" class="ex">A등급 배관 누출</button><button type="button" class="ex">맨홀 밀폐공간 질식 사망</button><button type="button" class="ex">미국 파이프라인 폭발 2015년 이후</button><button type="button" class="ex">크레인 양중 작업 중 사고 빼고 추락</button></div>
+    <div class="examples"><span class="hint-text">예시</span><button type="button" class="ex">국내 펌프 정비 중 끼임 사고</button><button type="button" class="ex">신뢰도 A 배관 누출</button><button type="button" class="ex">맨홀 밀폐공간 질식 사망</button><button type="button" class="ex">미국 파이프라인 폭발 2015년 이후</button><button type="button" class="ex">크레인 양중 작업 중 사고 빼고 추락</button></div>
   </div>
   <div id="home-strip" class="home-strip"></div>
   <details class="fold-card"><summary class="fold-summary">직접 조건 선택 <span class="hint-text">(대화 대신 직접 고르고 싶을 때)</span></summary>
     <div class="card"><div class="su-grid fsel"><div><label>지역</label><select id="f-region"><option value="">전체</option><option>국내</option><option>해외</option></select></div><div><label>국가</label><select id="f-country"></select></div><div><label>시작 연도</label><input id="f-yf" type="number" min="1980" max="2030"></div><div><label>끝 연도</label><input id="f-yt" type="number" min="1980" max="2030"></div></div><div id="facet-tags" class="facet-tags"></div></div></details>
   <div id="ar-results" class="results">
-    <div id="grade-tabs" class="grade-tabs"></div><div id="grade-note" class="grade-note2"></div>
+    <div class="axis-lab"><b>자료 신뢰도</b> 정보가 얼마나 상세한가</div><div id="grade-tabs" class="grade-tabs"></div><div id="grade-note" class="grade-note2"></div>
+    <div class="axis-lab"><b>피해 규모</b> 사고가 얼마나 컸는가</div><div id="dmg-tabs" class="grade-tabs dmg-tabs"></div><div id="dmg-note" class="grade-note2"></div>
     <div id="ar-conds" class="conds"></div>
-    <div class="toolbar"><div id="ar-count"></div><div class="tb-r"><select id="sort-sel" aria-label="정렬"><option value="rel">관련도순</option><option value="new">최신순</option><option value="grade">등급순</option></select>
+    <div class="toolbar"><div id="ar-count"></div><div class="tb-r"><select id="sort-sel" aria-label="정렬"><option value="rel">관련도순</option><option value="new">최신순</option><option value="dmg">피해 큰 순</option><option value="grade">신뢰도순</option></select>
       <button class="btn btn-text" id="sel-page">이 페이지 선택</button><button class="btn btn-text" id="sel-all">결과 전체 선택</button><button class="btn btn-text" id="sel-none">선택 해제</button>
-      <button class="btn" id="act-print" disabled>선택 인쇄</button><button class="btn" id="act-brief" disabled>1페이지 요약</button><button class="btn" id="act-report">등급별 요약 보고서</button><button class="btn" id="act-csv" disabled>CSV</button></div></div>
+      <button class="btn" id="act-print" disabled>선택 인쇄</button><button class="btn" id="act-brief" disabled>1페이지 요약</button><button class="btn" id="act-report">신뢰도별 요약 보고서</button><button class="btn" id="act-csv" disabled>CSV</button></div></div>
     <div id="ar-list"></div><div id="ar-pages" class="pages"></div>
   </div>
 </section>
@@ -145,22 +147,22 @@
 
 <!-- ============ 작업 전 위험 확인 ============ -->
 <section id="view-risk" class="view" style="display:none;">
-  <h1 class="page-title">작업 전 위험 확인</h1><p class="page-desc">오늘 작업의 설비·작업유형·허가유형을 고르면, 같은 조건의 과거 사고를 <b>등급별</b>로 보여줍니다. 같은 묶음 안에서는 “또는”, 묶음끼리는 “그리고”로 찾습니다.</p>
+  <h1 class="page-title">작업 전 위험 확인</h1><p class="page-desc">오늘 작업의 설비·작업유형·허가유형을 고르면, 같은 조건의 과거 사고를 <b>신뢰도별</b>로 보여줍니다. 같은 묶음 안에서는 “또는”, 묶음끼리는 “그리고”로 찾습니다.</p>
   <div class="card"><div id="risk-pick"></div><div class="btn-row"><button class="btn" id="risk-reset">선택 초기화</button><button class="btn btn-primary" id="risk-go">이 조건으로 사고사례 목록 보기</button></div></div>
   <div id="risk-out"></div>
 </section>
 
 <!-- ============ 현장 이력 ============ -->
 <section id="view-field" class="view" style="display:none;">
-  <h1 class="page-title">우리 회사 현장 이력</h1><p class="page-desc">아차사고와 안전작업허가서를 찾고, 선택한 기록과 연결되는 사고사례(등급별)를 확인합니다.</p>
+  <h1 class="page-title">우리 회사 현장 이력</h1><p class="page-desc">아차사고와 안전작업허가서를 찾고, 선택한 기록과 연결되는 사고사례(신뢰도별)를 확인합니다.</p>
   <div id="fh-tabs" class="grade-tabs"><button class="gtab on" data-t="nearmiss"><b>아차사고</b><span><em id="fh-nm-n">-</em>건</span></button><button class="gtab" data-t="permit"><b>안전작업허가서</b><span><em id="fh-pm-n">-</em>건</span></button></div>
   <div class="card"><div class="ad-filter"><input id="fh-q" placeholder="사고명·작업명·번호 검색"><select id="fh-branch"></select><input id="fh-site" placeholder="사업장"></div><div id="fh-count" class="hint-text"></div><div class="tbl-wrap"><table id="fh-table" class="pp-tbl fh-tbl"></table></div><div id="fh-pages" class="pages"></div></div>
   <div id="fh-detail"></div>
 </section>
 
-<!-- ============ 게시판 / 등급 상향 / 문서 DB ============ -->
+<!-- ============ 게시판 / 신뢰도 상향 / 문서 DB ============ -->
 <section id="view-board" class="view" style="display:none;"><h1 class="page-title">게시판</h1><p class="page-desc">매일 발행하는 SHE 소식과 자동 수집된 사고뉴스 후보를 열람합니다. 작성·수정·삭제·사고사례 등록은 관리 콘솔(관리자 전용)에서만 처리합니다.</p><div id="board-root"></div></section>
-<section id="view-upgrade" class="view" style="display:none;"><h1 class="page-title">등급 상향 관리</h1><div id="upgrade-root"></div></section>
+<section id="view-upgrade" class="view" style="display:none;"><h1 class="page-title">신뢰도 상향 관리</h1><div id="upgrade-root"></div></section>
 <section id="view-docs" class="view" style="display:none;"><h1 class="page-title">문서 DB <small>코샤가이드 · 법령 · 기술기준 · 산안규칙 · 작업표준</small></h1><div id="docs-root"></div></section>
 
 <!-- ============ 대시보드 ============ -->
@@ -169,9 +171,9 @@
 <!-- ============ 관리 ============ -->
 <section id="view-admin" class="view" style="display:none;">
   <h1 class="page-title">관리</h1>
-  <div id="admin-lock" class="card" style="display:none;"><h2>관리자 권한이 필요합니다</h2><p>회원 승인, 등급 관리, 사례 등록은 <b>관리자 계정 + 휴대폰 인증</b> 후 사용할 수 있습니다.</p><button type="button" id="btn-admin-login" class="btn btn-primary">관리자로 로그인</button></div>
+  <div id="admin-lock" class="card" style="display:none;"><h2>관리자 권한이 필요합니다</h2><p>회원 승인, 신뢰도 관리, 사례 등록은 <b>관리자 계정 + 휴대폰 인증</b> 후 사용할 수 있습니다.</p><button type="button" id="btn-admin-login" class="btn btn-primary">관리자로 로그인</button></div>
   <div id="admin-main" style="display:none;">
-    <div id="admin-tabs" class="grade-tabs"><button class="gtab on" data-t="members"><b>회원 승인</b></button><button class="gtab" data-t="grades"><b>등급 관리</b></button><button class="gtab" data-t="add"><b>사례 등록</b></button><button class="gtab" data-t="intake"><b>사고뉴스 후보</b></button><button class="gtab" data-t="news"><b>소식 작성</b></button><button class="gtab" data-t="export"><b>내보내기·기록</b></button></div>
+    <div id="admin-tabs" class="grade-tabs"><button class="gtab on" data-t="members"><b>회원 승인</b></button><button class="gtab" data-t="grades"><b>신뢰도 관리</b></button><button class="gtab" data-t="add"><b>사례 등록</b></button><button class="gtab" data-t="intake"><b>사고뉴스 후보</b></button><button class="gtab" data-t="news"><b>소식 작성</b></button><button class="gtab" data-t="export"><b>내보내기·기록</b></button></div>
     <div class="card" id="ad-members"><div id="members-panel"></div></div>
     <div class="card" id="ad-grades" style="display:none;"></div><div id="ad-intake" style="display:none;"></div><div id="ad-news" style="display:none;"></div><div class="card" id="ad-add" style="display:none;"></div><div id="ad-export" style="display:none;"></div>
   </div>

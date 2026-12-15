@@ -84,11 +84,21 @@
       </div>
       <p class="hint-text">근거: 한국산업안전보건공단, 산업재해 기록·분류에 관한 기술지원규정(KOSHA GUIDE A-G-8-2025) 8.10~8.13절 · 공공데이터포털 '산업중분류별 발생형태별 사고재해자수'. 본 표는 사고 건수 기준이며 공단 공식 통계(재해자 수 기준)와 다릅니다. 공단 국내 사례는 중대재해 중심으로 수집된 자료라 사망률이 높게 나타나므로, 전체 산업재해의 사망 비율로 읽지 마십시오.</p></div>`;
   }
+  function dmgSection(arr) {
+    const n = arr.length, c = {}; DMGS.forEach((k) => (c[k] = 0));
+    arr.forEach((x) => { c[x.dmg]++; });
+    const mx = Math.max(1, ...DMGS.map((k) => c[k]));
+    const rows = DMGS.map((k) => `<tr class="k-row" data-kdmg="${k}"><td><span class="dm dm-${k}">${esc(DMG[k].name)}</span></td><td>${esc(DMG[k].desc)}</td><td class="n">${f(c[k])}</td><td class="n">${p1(c[k], n)}%</td><td style="width:22%"><div class="bar-t"><div class="bar-f" style="width:${(c[k] / mx) * 100}%"></div></div></td></tr>`).join("");
+    return `<div class="dsec wide" id="dmg-sec"><h3>피해 규모별 구성</h3><p class="hint-text">사고가 얼마나 컸는지에 따른 구분입니다(자료 신뢰도 A·B·C와 별개). 행을 누르면 해당 사례 검색으로 이동합니다.</p><div class="tbl-wrap"><table class="pp-tbl dash-tbl"><thead><tr><th>피해 규모</th><th>기준</th><th class="n">건수</th><th class="n">비중</th><th>분포</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }
   function inject() {
     const root = G("dash-root"); if (!root) return;
-    const old = G("kosha-sec"); if (old) old.remove();
+    const old = G("kosha-sec"); if (old) old.remove(); const od = G("dmg-sec"); if (od) od.remove();
     const k = root.querySelector(".dash-kpis"); if (!k) return;
-    k.insertAdjacentHTML("afterend", build());
+    const g0 = (G("ds-g") || {}).value || "", r0 = (G("ds-r") || {}).value || "", y0 = +((G("ds-y") || {}).value || 0);
+    const arr0 = ALL.filter((c) => (!g0 || c.grade === g0) && (!r0 || c.region === r0) && (!y0 || (c.year && c.year >= y0)));
+    k.insertAdjacentHTML("afterend", dmgSection(arr0) + build());
+    root.querySelectorAll("#dmg-sec [data-kdmg]").forEach((tr) => tr.addEventListener("click", () => { const patch = { dmg: tr.dataset.kdmg }; if (g0) patch.grade = g0; if (r0) patch.region = r0; goSearch(patch, "피해 규모: " + DMG[tr.dataset.kdmg].name); }));
     const sc = G("ks-scope"); if (sc) sc.addEventListener("change", () => { SCOPE = sc.value; inject(); });
     root.querySelectorAll("#kosha-sec [data-ktags]").forEach((tr) => tr.addEventListener("click", () => {
       const patch = { tags: JSON.parse(tr.dataset.ktags) };

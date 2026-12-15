@@ -49,10 +49,11 @@
   function parse(input) {
     const raw = String(input || "").trim();
     let t = " " + raw.toLowerCase() + " ";
-    const p = { raw, grade: "", region: "", country: "", yearFrom: null, yearTo: null, fatal: false, tags: [], terms: [] };
+    const p = { raw, grade: "", region: "", country: "", yearFrom: null, yearTo: null, fatal: false, dmg: "", tags: [], terms: [] };
     let m;
     // 등급
-    if ((m = t.match(/(?:^|[^a-z])([abc])\s*(?:등급|급(?![여식수속료합유]))/))) { p.grade = m[1].toUpperCase(); t = t.replace(m[0], " "); }
+    if ((m = t.match(/신뢰도?\s*([abc])(?![a-z])/i))) { p.grade = m[1].toUpperCase(); t = t.replace(m[0], " "); }
+    else if ((m = t.match(/(?:^|[^a-z])([abc])\s*(?:등급|급(?![여식수속료합유]))/))) { p.grade = m[1].toUpperCase(); t = t.replace(m[0], " "); }
     else if ((m = t.match(/(에이|비|씨)\s*(?:등급|급)/))) { p.grade = ({ "에이": "A", "비": "B", "씨": "C" })[m[1]]; t = t.replace(m[0], " "); }
     else if (/상세조사|고신뢰/.test(t)) { p.grade = "A"; t = t.replace(/상세조사|고신뢰/, " "); }
     // 연도
@@ -63,6 +64,10 @@
     else if ((m = t.match(/((?:19|20)\d\d)\s*년/))) { p.yearFrom = p.yearTo = +m[1]; t = t.replace(m[0], " "); }
     // 사망
     if (/사망|숨진|숨졌|인명\s*피해|중대재해/.test(t)) p.fatal = true;
+    // 피해 규모(자료 신뢰도와 별개)
+    if ((m = t.match(/대형\s*(사고|재해|피해)|다수\s*(의\s*)?(사망|인명)|대규모\s*(사고|피해|인명)/))) { p.dmg = "major"; t = t.replace(m[0], " "); }
+    else if ((m = t.match(/(부상|환경)\s*(사고|피해)\s*(만|위주)?/))) { p.dmg = "injury"; t = t.replace(m[0], " "); }
+    else if ((m = t.match(/(설비|재산)\s*(피해|손실)\s*(사고|만|위주)?/))) { p.dmg = "property"; t = t.replace(m[0], " "); }
     // 지역·국가
     if (/해외|외국/.test(t)) p.region = "해외";
     for (const [c, ws] of Object.entries(COUNTRY_SYN)) if (ws.some((w) => t.includes(w))) { p.country = c; p.region = c === "대한민국" ? "국내" : "해외"; ws.forEach((w) => (t = t.split(w).join(" "))); break; }
@@ -125,10 +130,10 @@
 
   function describe(p) {
     const a = [];
-    if (p.grade) a.push(p.grade + "등급");
+    if (p.grade) a.push("신뢰도 " + p.grade);
     if (p.region) a.push(p.region); if (p.country && p.country !== "대한민국") a.push(p.country);
     if (p.yearFrom || p.yearTo) a.push(p.yearFrom && p.yearTo ? (p.yearFrom === p.yearTo ? p.yearFrom + "년" : p.yearFrom + "~" + p.yearTo + "년") : p.yearFrom ? p.yearFrom + "년 이후" : p.yearTo + "년 이전");
-    p.tags.forEach((c) => a.push(tagLabel(c))); p.terms.forEach((w) => a.push(w)); if (p.fatal) a.push("사망");
+    p.tags.forEach((c) => a.push(tagLabel(c))); p.terms.forEach((w) => a.push(w)); if (p.fatal) a.push("사망"); if (p.dmg) a.push("피해 " + ({ major: "대형", fatal: "사망", injury: "부상·환경", property: "설비·재산", none: "미상" })[p.dmg]);
     return a.join(" · ");
   }
 

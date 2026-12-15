@@ -4,7 +4,7 @@
 "use strict";
 
 // ---------------------------------------------------------------------
-// 1) 인쇄 · 1페이지 요약 · 등급별 요약 보고서
+// 1) 인쇄 · 1페이지 요약 · 신뢰도별 요약 보고서
 // ---------------------------------------------------------------------
 let PRINT = null;
 function openPrint(mode, ids) {
@@ -19,7 +19,7 @@ function ppFooter(c) { return `<div class="pp-foot">대한송유관공사 사고
 function ppHead(c, kind) { return `<div class="pp-head gh-${c.grade}"><span class="gr gr-${c.grade}">${c.grade}</span><div><div class="pp-id">${esc(c.id)} · ${esc(GRADE[c.grade].name)} (${esc(GRADE[c.grade].short)})</div><div class="pp-meta">${esc(countryName(c.COUNTRY))}${c.STATE ? " " + esc(c.STATE) : ""}${c.CITY ? " " + esc(c.CITY) : ""} · ${esc(c.ACCIDENT_DATE || "일자 미상")} · ${esc(c.ACCIDENT_TYPE || "")}${kind ? " · " + kind : ""}</div></div></div>`; }
 function ppDetail(c) {
   const secs = DOC_SECTIONS[c.grade].map(([t, keys]) => { const rows = keys.filter((k) => c[k]).map((k) => `<tr><th>${esc(FL[k] || k)}</th><td>${esc(c[k]).replace(/\n/g, "<br>")}</td></tr>`).join(""); return rows ? `<h4>${esc(t)}</h4><table class="pp-tbl">${rows}</table>` : ""; }).join("");
-  return `<section class="pp-page">${ppHead(c, "상세")}<div class="pp-sum">${esc(c.ACCIDENT_SUMMARY)}</div>${secs}<div class="pp-tags">${c.tags.map((t) => `<span>${esc(tagLabel(t))}</span>`).join("")}</div>${c.grade === "C" ? `<div class="pp-note">※ C등급(요약형) 자료입니다. 원인·대책 정보가 제한적이므로 동일 설비·사고유형의 A/B등급 사례를 함께 확인하세요.</div>` : ""}${ppFooter(c)}</section>`;
+  return `<section class="pp-page">${ppHead(c, "상세")}<div class="pp-sum">${esc(c.ACCIDENT_SUMMARY)}</div>${secs}<div class="pp-tags">${c.tags.map((t) => `<span>${esc(tagLabel(t))}</span>`).join("")}</div>${c.grade === "C" ? `<div class="pp-note">※ 신뢰도 C(요약형) 자료입니다. 원인·대책 정보가 제한적이므로 동일 설비·사고유형의 A/신뢰도 B 사례를 함께 확인하세요.</div>` : ""}${ppFooter(c)}</section>`;
 }
 function ppBrief(c) {
   const cause = c.IMMEDIATE_CAUSE || c.CAUSE_CATEGORY, act = c.CORRECTIVE_ACTION || c.ENGINEERING_CONTROL || c.ADMINISTRATIVE_CONTROL, les = c.LESSON_LEARNED || c.RECOMMENDED_ACTION;
@@ -29,7 +29,7 @@ function ppBrief(c) {
     <div class="pp-tags">${c.tags.slice(0, 14).map((t) => `<span>${esc(tagLabel(t))}</span>`).join("")}</div>${ppFooter(c)}</section>`;
 }
 function ppCompactList(cs) {
-  return `<section class="pp-page"><h3 class="pp-h3">C등급(요약형) 사례 목록 — ${fmt(cs.length)}건</h3><table class="pp-tbl pp-list"><thead><tr><th>사고ID</th><th>일자</th><th>국가</th><th>사고유형</th><th>개요</th></tr></thead><tbody>${cs.map((c) => `<tr><td>${esc(c.id)}</td><td>${esc(c.ACCIDENT_DATE || "")}</td><td>${esc(countryName(c.COUNTRY))}</td><td>${esc(c.ACCIDENT_TYPE || "")}</td><td>${esc(cut(c.ACCIDENT_SUMMARY, 150))}</td></tr>`).join("")}</tbody></table><div class="pp-note">※ C등급은 요약형 자료로 원인·대책 정보가 제한적입니다. 원인·대책이 필요하면 A/B 사례를 참조하세요.</div><div class="pp-foot">대한송유관공사 사고사례 Archive · 출력 ${today()}</div></section>`;
+  return `<section class="pp-page"><h3 class="pp-h3">신뢰도 C(요약형) 사례 목록 — ${fmt(cs.length)}건</h3><table class="pp-tbl pp-list"><thead><tr><th>사고ID</th><th>일자</th><th>국가</th><th>사고유형</th><th>개요</th></tr></thead><tbody>${cs.map((c) => `<tr><td>${esc(c.id)}</td><td>${esc(c.ACCIDENT_DATE || "")}</td><td>${esc(countryName(c.COUNTRY))}</td><td>${esc(c.ACCIDENT_TYPE || "")}</td><td>${esc(cut(c.ACCIDENT_SUMMARY, 150))}</td></tr>`).join("")}</tbody></table><div class="pp-note">※ 신뢰도 C은 요약형 자료로 원인·대책 정보가 제한적입니다. 원인·대책이 필요하면 A/B 사례를 참조하세요.</div><div class="pp-foot">대한송유관공사 사고사례 Archive · 출력 ${today()}</div></section>`;
 }
 function topList(arr, prefix, n) { return tagCounts(arr, prefix).slice(0, n).map(([c, k]) => `${esc(tagLabel(c))} ${fmt(k)}`).join(" · ") || "-"; }
 function ppReport(ids) {
@@ -48,15 +48,15 @@ function ppReport(ids) {
       ${g !== "C" ? `<tr><th>개선대책 분류</th><td>${topList(cs, "CT", 6)}</td></tr><tr><th>예방·완화 방호계층</th><td>${topList(cs, "BR", 5)}</td></tr>` : `<tr><th>비고</th><td>요약형 자료 — 원인·대책 통계는 A/B 사례 기준으로 확인</td></tr>`}</table>
       <h4>대표 사례 (최근순 ${top.length}건)</h4><ol class="rp-top">${top.map((c) => `<li><b>${esc(c.id)}</b> ${esc(c.ACCIDENT_DATE || "")} · ${esc(cut(c.ACCIDENT_SUMMARY, 130))}</li>`).join("")}</ol></div>`;
   }).join("");
-  return `<section class="pp-page"><h2 class="pp-h2">사고사례 검색결과 — 등급별 요약 보고서</h2>
+  return `<section class="pp-page"><h2 class="pp-h2">사고사례 검색결과 — 신뢰도별 요약 보고서</h2>
     <div class="pp-meta">검색 조건: <b>${esc(PRINT.cond || "전체")}</b> · 총 ${fmt(all.length)}건 (A ${fmt(bc.A)} · B ${fmt(bc.B)} · C ${fmt(bc.C)}) · 출력 ${today()}</div>${part}
-    <div class="pp-note">등급 기준: A=상세조사보고서 기반(고신뢰), B=중간 수준, C=요약형(원인·대책 제한). 통계는 이 검색결과 안에서의 집계입니다.</div></section>`;
+    <div class="pp-note">신뢰도 기준: A=상세조사보고서 기반(고신뢰), B=중간 수준, C=요약형(원인·대책 제한). 통계는 이 검색결과 안에서의 집계입니다.</div></section>`;
 }
 window.renderPrint = function () {
   const root = $("print-root");
   if (!PRINT) { location.hash = "#/"; return; }
   const cs = PRINT.ids.map((i) => BYID.get(i)).filter(Boolean).sort((a, b) => a.grade.localeCompare(b.grade));
-  const modes = [["detail", "등급별 상세 인쇄"], ["brief", "1페이지 요약"], ["report", "등급별 요약 보고서"]];
+  const modes = [["detail", "신뢰도별 상세 인쇄"], ["brief", "1페이지 요약"], ["report", "신뢰도별 요약 보고서"]];
   let body = "";
   if (PRINT.mode === "detail") { const ab = cs.filter((c) => c.grade !== "C"), c3 = cs.filter((c) => c.grade === "C"); body = ab.map(ppDetail).join("") + (c3.length <= 6 ? c3.map(ppDetail).join("") : ppCompactList(c3)); }
   else if (PRINT.mode === "brief") { const ab = cs.filter((c) => c.grade !== "C"), c3 = cs.filter((c) => c.grade === "C"); body = ab.map(ppBrief).join("") + (c3.length ? ppCompactList(c3) : ""); }
@@ -107,7 +107,7 @@ const tagGroup = (t) => (TAG_DICT[t] || {}).g || "";
 function bars(items, total, cls) { const max = Math.max(1, ...items.map((x) => x[1])); return items.map(([l, n, h]) => `<div class="bar-row"><div class="bar-l">${esc(l)}</div><div class="bar-t"><div class="bar-f ${cls || ""}" style="width:${(n / max) * 100}%"></div></div><div class="bar-n">${fmt(n)}${total ? ` <small>${pct(n, total)}%</small>` : ""}</div></div>`).join(""); }
 function renderRisk() {
   const out = $("risk-out");
-  if (!RISK.tags.size) { out.innerHTML = `<div class="empty">위에서 오늘 작업의 <b>설비·작업유형·허가유형</b>을 골라 주세요. 선택한 조건에 해당하는 과거 사고를 등급별로 보여드립니다.</div>`; return; }
+  if (!RISK.tags.size) { out.innerHTML = `<div class="empty">위에서 오늘 작업의 <b>설비·작업유형·허가유형</b>을 골라 주세요. 선택한 조건에 해당하는 과거 사고를 신뢰도별로 보여드립니다.</div>`; return; }
   const pool = riskPool(), gc = gradeCounts(pool);
   if (!pool.length) { out.innerHTML = `<div class="empty">선택한 조합에 해당하는 사례가 없습니다. 조건을 줄여 보세요.</div>`; return; }
   const ab = pool.filter((c) => c.grade !== "C");
@@ -120,14 +120,14 @@ function renderRisk() {
   const toks = [...new Set([...RISK.tags].flatMap((t) => tagLabel(t).replace(/\([^)]*\)/g, " ").split(/[·,/ ]+/)).filter((w) => w.length >= 2))];
   const nm = matchField(NM(), toks), pm = matchField(PM(), toks);
   out.innerHTML = `
-    <div class="risk-tiles">${GRADES.map((g) => `<button class="rtile rt-${g}" data-g="${g}"><b>${g}등급 ${gc[g] ? fmt(gc[g]) : 0}건</b><span>${GRADE[g].short}</span></button>`).join("")}<div class="rtile rt-all"><b>합계 ${fmt(pool.length)}건</b><span>사망 관련 ${fmt(pool.filter((c) => c.fatal).length)}건</span></div></div>
+    <div class="risk-tiles">${GRADES.map((g) => `<button class="rtile rt-${g}" data-g="${g}"><b>신뢰도 ${g} ${gc[g] ? fmt(gc[g]) : 0}건</b><span>${GRADE[g].short}</span></button>`).join("")}<div class="rtile rt-all"><b>합계 ${fmt(pool.length)}건</b><span>사망 관련 ${fmt(pool.filter((c) => c.fatal).length)}건</span></div></div>
     <div class="risk-cols"><section class="dsec"><h3>사고유형별 발생 현황</h3>${bars(at, pool.length, "bf-red")}</section>
       <section class="dsec"><h3>주요 위험요인</h3>${hz.length ? bars(hz, pool.length) : '<p class="hint-text">위험요인 태그 없음</p>'}</section>
       <section class="dsec"><h3>기능 상실된 예방·완화 방호계층 <small>(A/B 사례 기준)</small></h3>${br.length ? bars(br, ab.length, "bf-green") : '<p class="hint-text">A/B 사례에 방호계층 정보가 없습니다.</p>'}</section>
       <section class="dsec"><h3>재발방지 대책 분류 <small>(A/B 사례 기준)</small></h3>${ct.length ? bars(ct, ab.length, "bf-green") : '<p class="hint-text">대책 정보 없음</p>'}${hf.length ? `<h4 style="margin-top:10px">인적·조직 요인</h4>${bars(hf, ab.length)}` : ""}</section></div>
-    <section class="dsec"><h3>작업 전 확인사항 (A·B 사례 조치내용 발췌)</h3>${acts.length ? acts.map((c) => `<a class="sim sim-act" href="#/case/${encodeURIComponent(c.id)}">${gradeBadge(c.grade)}<span class="sim-body"><b>${esc(cut(c.ACCIDENT_SUMMARY, 70))}</b><br>${esc(cut(c.RECOMMENDED_ACTION || c.CORRECTIVE_ACTION, 220))}</span></a>`).join("") : '<p class="hint-text">조치가 기재된 A/B 사례가 없습니다. C등급은 요약형이라 조치 정보가 없습니다.</p>'}</section>
+    <section class="dsec"><h3>작업 전 확인사항 (A·B 사례 조치내용 발췌)</h3>${acts.length ? acts.map((c) => `<a class="sim sim-act" href="#/case/${encodeURIComponent(c.id)}">${gradeBadge(c.grade)}<span class="sim-body"><b>${esc(cut(c.ACCIDENT_SUMMARY, 70))}</b><br>${esc(cut(c.RECOMMENDED_ACTION || c.CORRECTIVE_ACTION, 220))}</span></a>`).join("") : '<p class="hint-text">조치가 기재된 A/B 사례가 없습니다. 신뢰도 C은 요약형이라 조치 정보가 없습니다.</p>'}</section>
     <section class="dsec"><h3>당사 현장 이력</h3><div class="rl"><b>아차사고 ${fmt(nm.length)}건 · 작업허가서 ${fmt(pm.length)}건</b> <span class="hint-text">(작업명에 ${esc(toks.slice(0, 6).join(", "))} 등이 포함된 건)</span></div>${nm.slice(0, 3).concat(pm.slice(0, 3)).map((r) => `<div class="sim"><span class="gr gr-${r.id && String(r.id).startsWith("PTW") ? "C" : "B"}">현장</span><span class="sim-body">${esc(cut(r.name, 80))}</span><small class="sim-meta">${esc(r.site || "")}</small></div>`).join("")}<p class="hint-text">※ 방사선 작업은 새 DB에 대응 분류가 없어 이 확인에서 다루지 못합니다.</p></section>`;
-  out.querySelectorAll(".rtile[data-g]").forEach((b) => b.addEventListener("click", () => goSearch({ tags: [...RISK.tags], grade: b.dataset.g }, b.dataset.g + "등급만 보기")));
+  out.querySelectorAll(".rtile[data-g]").forEach((b) => b.addEventListener("click", () => goSearch({ tags: [...RISK.tags], grade: b.dataset.g }, "신뢰도 " + b.dataset.g + "만 보기")));
 }
 
 // ---------------------------------------------------------------------
@@ -182,21 +182,21 @@ window.renderDashboard = function () {
   const keyFields = [["IMMEDIATE_CAUSE", "직접원인"], ["ROOT_CAUSE", "근본원인"], ["CORRECTIVE_ACTION", "시정조치"], ["LESSON_LEARNED", "교훈"], ["SOURCE_URL", "출처 링크"]];
   const fill = (g, k) => { const cs = ALL.filter((c) => c.grade === g); return pct(cs.filter((c) => c[k]).length, cs.length); };
   $("dash-root").innerHTML = `
-    <div class="dash-kpis"><div class="kpi"><b>${fmt(n)}</b><span>전체 사고사례</span></div>${GRADES.map((g) => `<button class="kpi kpi-${g}" data-p='${JSON.stringify({ grade: g })}'><b>${fmt(gc[g])}</b><span>${g}등급 · ${GRADE[g].short} (${pct(gc[g], n)}%)</span></button>`).join("")}<button class="kpi" data-p='${JSON.stringify({ region: "국내" })}'><b>${fmt(dom)}</b><span>국내 (${pct(dom, n)}%)</span></button><button class="kpi" data-p='${JSON.stringify({ region: "해외" })}'><b>${fmt(n - dom)}</b><span>해외 (${pct(n - dom, n)}%)</span></button></div>
+    <div class="dash-kpis"><div class="kpi"><b>${fmt(n)}</b><span>전체 사고사례</span></div>${GRADES.map((g) => `<button class="kpi kpi-${g}" data-p='${JSON.stringify({ grade: g })}'><b>${fmt(gc[g])}</b><span>신뢰도 ${g} · ${GRADE[g].short} (${pct(gc[g], n)}%)</span></button>`).join("")}<button class="kpi" data-p='${JSON.stringify({ region: "국내" })}'><b>${fmt(dom)}</b><span>국내 (${pct(dom, n)}%)</span></button><button class="kpi" data-p='${JSON.stringify({ region: "해외" })}'><b>${fmt(n - dom)}</b><span>해외 (${pct(n - dom, n)}%)</span></button></div>
     <div class="dash-grid">
-      <section class="dsec"><h3>등급 구성</h3><div class="donut-wrap"><div class="donut" style="background:${donut}"><div class="donut-in">${fmt(n)}</div></div><div class="legend">${GRADES.map((g) => `<div>${gradeBadge(g)} ${GRADE[g].short} <b>${fmt(gc[g])}</b></div>`).join("")}</div></div><p class="hint-text">C등급이 ${pct(gc.C, n)}%로 대부분이라, 원인·대책 정보가 풍부한 A/B는 ${fmt(gc.A + gc.B)}건입니다.</p></section>
-      <section class="dsec wide"><h3>연도별 건수 (등급별 누적)</h3><div class="ybars">${years.map((y) => { const v = ym[y], t = v.A + v.B + v.C; return `<button class="ybar" data-p='${JSON.stringify({ yearFrom: y, yearTo: y })}' title="${y}년 ${fmt(t)}건"><div class="ycol" style="height:${(t / ymax) * 100}%"><i class="yc-A" style="flex:${v.A}"></i><i class="yc-B" style="flex:${v.B}"></i><i class="yc-C" style="flex:${v.C}"></i></div><span>${String(y).slice(2)}</span></button>`; }).join("")}</div><p class="hint-text">막대를 누르면 해당 연도 사례를 검색합니다. (사고일이 없는 ${fmt(ALL.filter((c) => !c.year).length)}건은 제외)</p></section>
+      <section class="dsec"><h3>신뢰도 구성</h3><div class="donut-wrap"><div class="donut" style="background:${donut}"><div class="donut-in">${fmt(n)}</div></div><div class="legend">${GRADES.map((g) => `<div>${gradeBadge(g)} ${GRADE[g].short} <b>${fmt(gc[g])}</b></div>`).join("")}</div></div><p class="hint-text">신뢰도 C이 ${pct(gc.C, n)}%로 대부분이라, 원인·대책 정보가 풍부한 A/B는 ${fmt(gc.A + gc.B)}건입니다.</p></section>
+      <section class="dsec wide"><h3>연도별 건수 (신뢰도별 누적)</h3><div class="ybars">${years.map((y) => { const v = ym[y], t = v.A + v.B + v.C; return `<button class="ybar" data-p='${JSON.stringify({ yearFrom: y, yearTo: y })}' title="${y}년 ${fmt(t)}건"><div class="ycol" style="height:${(t / ymax) * 100}%"><i class="yc-A" style="flex:${v.A}"></i><i class="yc-B" style="flex:${v.B}"></i><i class="yc-C" style="flex:${v.C}"></i></div><span>${String(y).slice(2)}</span></button>`; }).join("")}</div><p class="hint-text">막대를 누르면 해당 연도 사례를 검색합니다. (사고일이 없는 ${fmt(ALL.filter((c) => !c.year).length)}건은 제외)</p></section>
       <section class="dsec"><h3>국가별</h3>${link(Object.entries(cn).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => [countryName(k), v, k]), (k) => ({ country: k, region: k === "대한민국" ? "국내" : "해외" }))}</section>
       <section class="dsec"><h3>사고유형 상위</h3>${link(tops("AT"), (k) => ({ tags: [k] }))}</section>
       <section class="dsec"><h3>설비 상위</h3>${link(tops("EQ"), (k) => ({ tags: [k] }))}</section>
       <section class="dsec"><h3>작업유형 상위</h3>${link(tops("WK"), (k) => ({ tags: [k] }))}</section>
-      <section class="dsec wide"><h3>등급별 정보 충실도 <small>(항목이 채워진 비율)</small></h3><table class="pp-tbl"><thead><tr><th>항목</th>${GRADES.map((g) => `<th>${g}등급</th>`).join("")}</tr></thead><tbody>${keyFields.map(([k, l]) => `<tr><th>${l}</th>${GRADES.map((g) => { const v = fill(g, k); return `<td><div class="fillbar"><i style="width:${v}%"></i></div> ${v}%</td>`; }).join("")}</tr>`).join("")}</tbody></table><p class="hint-text">등급이 낮을수록 원인·대책이 비어 있어, 예방 활동에는 A/B 사례를 우선 활용하는 것이 좋습니다.</p></section>
+      <section class="dsec wide"><h3>신뢰도별 정보 충실도 <small>(항목이 채워진 비율)</small></h3><table class="pp-tbl"><thead><tr><th>항목</th>신뢰도 ${GRADES.map((g) => `<th>${g}</th>`).join("")}</tr></thead><tbody>${keyFields.map(([k, l]) => `<tr><th>${l}</th>${GRADES.map((g) => { const v = fill(g, k); return `<td><div class="fillbar"><i style="width:${v}%"></i></div> ${v}%</td>`; }).join("")}</tr>`).join("")}</tbody></table><p class="hint-text">신뢰도이 낮을수록 원인·대책이 비어 있어, 예방 활동에는 A/B 사례를 우선 활용하는 것이 좋습니다.</p></section>
     </div>`;
   $("dash-root").querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => goSearch(JSON.parse(b.dataset.p), "대시보드에서 선택")));
 };
 
 // ---------------------------------------------------------------------
-// 6) 관리 (관리자 전용): 회원 승인 · 등급 관리 · 사례 등록 · 변경분/기록 내보내기
+// 6) 관리 (관리자 전용): 회원 승인 · 신뢰도 관리 · 사례 등록 · 변경분/기록 내보내기
 // ---------------------------------------------------------------------
 const AD = { tab: "members", g: "", q: "" };
 window.renderAdmin = function () {
@@ -215,22 +215,22 @@ function adGrades() {
   const gc = gradeCounts(ALL);
   const matches = ALL.filter((c) => (!AD.g || c.grade === AD.g) && (!AD.q || (c.id + " " + (c.ACCIDENT_SUMMARY || "")).includes(AD.q)));
   const show = matches.slice(0, 30);
-  $("ad-grades").innerHTML = `<div class="risk-tiles">${GRADES.map((g) => `<div class="rtile rt-${g}"><b>${g}등급 ${fmt(gc[g])}건</b><span>${GRADE[g].desc}</span></div>`).join("")}</div>
-    <div class="ad-filter"><select id="ag-g"><option value="">전체 등급</option>${GRADES.map((g) => `<option value="${g}" ${AD.g === g ? "selected" : ""}>${g}등급</option>`).join("")}</select><input id="ag-q" placeholder="ID 또는 개요 검색" value="${esc(AD.q)}"><span class="hint-text">${fmt(matches.length)}건 중 ${show.length}건 표시</span>
-      <span class="ad-bulk">표시 결과 전체를 <select id="ag-bulk">${GRADES.map((g) => `<option>${g}</option>`).join("")}</select>등급으로 <button class="btn" id="ag-bulk-go">일괄 변경</button></span></div>
+  $("ad-grades").innerHTML = `<div class="risk-tiles">${GRADES.map((g) => `<div class="rtile rt-${g}"><b>신뢰도 ${g} ${fmt(gc[g])}건</b><span>${GRADE[g].desc}</span></div>`).join("")}</div>
+    <div class="ad-filter"><select id="ag-g"><option value="">전체 신뢰도</option>${GRADES.map((g) => `<option value="${g}" ${AD.g === g ? "selected" : ""}>신뢰도 ${g}</option>`).join("")}</select><input id="ag-q" placeholder="ID 또는 개요 검색" value="${esc(AD.q)}"><span class="hint-text">${fmt(matches.length)}건 중 ${show.length}건 표시</span>
+      <span class="ad-bulk">표시 결과 전체를 <select id="ag-bulk">${GRADES.map((g) => `<option>${g}</option>`).join("")}</select>신뢰도으로 <button class="btn" id="ag-bulk-go">일괄 변경</button></span></div>
     <table class="pp-tbl"><thead><tr><th>ID</th><th>개요</th><th>근거 충족<br><small>원인·조치·출처</small></th><th>현재</th><th>변경</th><th>사유</th><th></th></tr></thead><tbody>${show.map((c) => `<tr><td>${esc(c.id)}</td><td>${esc(cut(c.ACCIDENT_SUMMARY, 70))}</td><td>${completeness(c)}/3</td><td>${gradeBadge(c.grade)}</td><td><select data-ng="${esc(c.id)}">${GRADES.map((g) => `<option ${g === c.grade ? "selected" : ""}>${g}</option>`).join("")}</select></td><td><input data-rs="${esc(c.id)}" placeholder="변경 사유"></td><td><button class="btn" data-ap="${esc(c.id)}">적용</button></td></tr>`).join("")}</tbody></table>
-    <p class="hint-text">A등급은 상세조사보고서 등 근거가 있어야 합니다. 근거 충족이 낮은 사례를 A로 올릴 때는 사유를 꼭 적어 주세요. 변경은 이 브라우저에 저장되며, 다른 PC에 적용하려면 “내보내기” 탭의 변경분 파일을 사이트 폴더에 덮어쓰세요.</p>
+    <p class="hint-text">신뢰도 A은 상세조사보고서 등 근거가 있어야 합니다. 근거 충족이 낮은 사례를 A로 올릴 때는 사유를 꼭 적어 주세요. 변경은 이 브라우저에 저장되며, 다른 PC에 적용하려면 “내보내기” 탭의 변경분 파일을 사이트 폴더에 덮어쓰세요.</p>
     <h3 style="margin-top:18px">최근 변경 이력</h3><table class="pp-tbl"><thead><tr><th>시각</th><th>ID</th><th>변경</th><th>사유</th><th>처리자</th></tr></thead><tbody>${OVR.log.slice(-15).reverse().map((l) => `<tr><td>${esc(l.t)}</td><td>${esc(l.id)}</td><td>${esc(l.from)} → ${esc(l.to)}</td><td>${esc(l.reason || "")}</td><td>${esc(l.by || "")}</td></tr>`).join("") || `<tr><td colspan="5" class="hint-text">변경 이력이 없습니다.</td></tr>`}</tbody></table>`;
   $("ag-g").addEventListener("change", (e) => { AD.g = e.target.value; adGrades(); });
   $("ag-q").addEventListener("change", (e) => { AD.q = e.target.value.trim(); adGrades(); });
   const apply = (id, to, reason) => { const c = BYID.get(id); if (!c || c.grade === to) return; const ts = new Date().toLocaleString("ko-KR"); OVR.grade[id] = { grade: to, reason, by: AUTH.getUser ? AUTH.getUser() : "", at: ts }; OVR.log.push({ t: ts, id, from: c.grade, to, reason, by: AUTH.getUser ? AUTH.getUser() : "" }); c.grade = to; };
   $("ad-grades").querySelectorAll("[data-ap]").forEach((b) => b.addEventListener("click", () => { const id = b.dataset.ap; apply(id, $("ad-grades").querySelector(`[data-ng="${id}"]`).value, $("ad-grades").querySelector(`[data-rs="${id}"]`).value); saveOvr(); computeResults(); adGrades(); }));
-  $("ag-bulk-go").addEventListener("click", () => { const to = $("ag-bulk").value; if (!matches.length) return; if (!confirm(`현재 조건의 ${fmt(matches.length)}건을 모두 ${to}등급으로 변경합니다. 계속할까요?`)) return; const reason = prompt("변경 사유를 입력해 주세요.", "") || ""; matches.forEach((c) => apply(c.id, to, reason)); saveOvr(); computeResults(); adGrades(); });
+  $("ag-bulk-go").addEventListener("click", () => { const to = $("ag-bulk").value; if (!matches.length) return; if (!confirm(`현재 조건의 ${fmt(matches.length)}건을 모두 신뢰도 ${to}로 변경합니다. 계속할까요?`)) return; const reason = prompt("변경 사유를 입력해 주세요.", "") || ""; matches.forEach((c) => apply(c.id, to, reason)); saveOvr(); computeResults(); adGrades(); });
 }
 function adAdd() {
   const opt = (p) => tagCounts(ALL, p).map(([c]) => `<option value="${c}">${esc(tagLabel(c))}</option>`).join("");
   $("ad-add").innerHTML = `<form id="add-form" class="reg-form">
-    <div class="reg-row r4"><div><label>자료 등급</label><select id="n-grade"><option value="C">C — 요약형</option><option value="B">B — 중간</option><option value="A">A — 상세조사(고신뢰)</option></select></div>
+    <div class="reg-row r4"><div><label>자료 신뢰도</label><select id="n-grade"><option value="C">C — 요약형</option><option value="B">B — 중간</option><option value="A">A — 상세조사(고신뢰)</option></select></div>
     <div><label>국가</label><input id="n-country" value="대한민국"></div>
     <div><label>사고일 (YYYY-MM-DD)</label><input id="n-date" placeholder="2026-11-20"></div>
     <div><label>사고유형(자유 입력)</label><input id="n-type" placeholder="예: 누출·방출"></div></div>
@@ -247,14 +247,14 @@ function adAdd() {
     const date = $("n-date").value.trim(), ymd = date.replace(/\D/g, "").padEnd(8, "0").slice(0, 8);
     const o = { ACCIDENT_ID: String(ALL.length + 1).padStart(5, "0") + "-" + ($("n-country").value.trim() === "대한민국" ? "KR" : "XX") + "-" + ymd + "-USER", SOURCE_TYPE: "관리자 등록", SOURCE_GROUP: "관리자 등록", SOURCE_DOCUMENT: $("n-doc").value.trim() || "관리자 등록", SOURCE_URL: $("n-url").value.trim() || null, COUNTRY: $("n-country").value.trim() || "대한민국", ACCIDENT_DATE: date || null, ACCIDENT_TYPE: $("n-type").value.trim() || null, ACCIDENT_SUMMARY: $("n-sum").value.trim(), WHAT: $("n-sum").value.trim(), IMMEDIATE_CAUSE: $("n-cause").value.trim() || null, CORRECTIVE_ACTION: $("n-act").value.trim() || null, LESSON_LEARNED: $("n-les").value.trim() || null, DATA_CONFIDENCE: $("n-grade").value, TAGS: [...sel("n-eq"), ...sel("n-at"), ...sel("n-wk"), ...sel("n-ptw")].join(";") || null };
     OVR.added.push(o); const c = enrich(Object.assign({}, o)); ALL.push(c); BYID.set(c.id, c); saveOvr(); computeResults();
-    const m = $("n-msg"); m.style.display = "block"; m.textContent = `${o.ACCIDENT_ID} 를 ${o.DATA_CONFIDENCE}등급으로 등록했습니다. (이 브라우저에 저장 — 다른 PC 적용은 내보내기 탭 참고)`; $("add-form").reset();
+    const m = $("n-msg"); m.style.display = "block"; m.textContent = `${o.ACCIDENT_ID} 를 신뢰도 ${o.DATA_CONFIDENCE}로 등록했습니다. (이 브라우저에 저장 — 다른 PC 적용은 내보내기 탭 참고)`; $("add-form").reset();
   });
 }
 function adExport() {
   $("ad-export").innerHTML = `<div class="dsec"><h3>확장 DB 내보내기 (게시판·후보·문서·연결·상향신청)</h3><p>게시물 ${fmt(DBX.list("posts").length)} · 후보 회차 ${fmt(DBX.list("intake").length)} · 문서 ${fmt(DBX.list("docs").length)} · 연결 수정 ${fmt(DBX.list("links").length)} · 상향신청 ${fmt(DBX.list("upgrades").length)} · 감사로그 ${fmt(DBX.list("audit").length)}</p><button class="btn btn-primary" id="ex-data">archive_data.js 내보내기</button><p class="hint-text">내보낸 파일을 사이트 폴더의 archive_data.js 에 덮어쓰면 모든 PC에 같은 데이터가 보입니다. 문서 원문 파일은 각 브라우저의 문서 보관함(IndexedDB)에 있으므로 별도 보관하세요(서버 이관 시 파일 저장소로 이동).</p></div><div class="dsec"><h3>감사 로그 (최근 30건)</h3><table class="pp-tbl"><thead><tr><th>시각</th><th>작업</th><th>대상</th><th>내용</th><th>처리자</th></tr></thead><tbody>${DBX.list("audit").sort((x, y) => y.t.localeCompare(x.t)).slice(0, 30).map((l) => `<tr><td>${esc(l.t)}</td><td>${esc(l.act)}</td><td>${esc(l.col)} ${esc(l.ref)}</td><td>${esc(l.note)}</td><td>${esc(l.by)}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">기록 없음</td></tr>`}</tbody></table></div>`;
-  $("ad-export").innerHTML += `<div class="dsec"><h3>변경분 내보내기</h3><p>등급 변경 ${fmt(Object.keys(OVR.grade).length)}건 · 신규 등록 ${fmt(OVR.added.length)}건 · 변경 이력 ${fmt(OVR.log.length)}건</p><button class="btn btn-primary" id="ex-ovr">data_overrides.js 내보내기</button><p class="hint-text">내보낸 파일을 사이트 폴더의 data_overrides.js 에 덮어쓰면 모든 PC에 같은 변경이 적용됩니다. (본 DB 파일 data.js 는 변경하지 않습니다)</p></div>
+  $("ad-export").innerHTML += `<div class="dsec"><h3>변경분 내보내기</h3><p>신뢰도 변경 ${fmt(Object.keys(OVR.grade).length)}건 · 신규 등록 ${fmt(OVR.added.length)}건 · 변경 이력 ${fmt(OVR.log.length)}건</p><button class="btn btn-primary" id="ex-ovr">data_overrides.js 내보내기</button><p class="hint-text">내보낸 파일을 사이트 폴더의 data_overrides.js 에 덮어쓰면 모든 PC에 같은 변경이 적용됩니다. (본 DB 파일 data.js 는 변경하지 않습니다)</p></div>
     <div class="dsec"><h3>접속 기록</h3><button class="btn" id="ex-log">접속 기록(CSV) 내보내기</button><p class="hint-text">로그인·인증실패·승인·권한변경·화면이동 기록 (이 브라우저 탭 기준)</p></div>
-    <div class="dsec"><h3>등급 기준 안내</h3><p>A = 사고조사보고서 등 상세조사자료 기반(고신뢰) · B = 중간 수준 · C = 요약형(SIF 등) 자료, 원인·대책 정보 제한적. (원본 컬럼설명서 DATA_CONFIDENCE 정의)</p></div>`;
+    <div class="dsec"><h3>신뢰도 기준 안내</h3><p>A = 사고조사보고서 등 상세조사자료 기반(고신뢰) · B = 중간 수준 · C = 요약형(SIF 등) 자료, 원인·대책 정보 제한적. (원본 컬럼설명서 DATA_CONFIDENCE 정의)</p></div>`;
   $("ex-data").addEventListener("click", () => DBX.saveText("archive_data.js", DBX.exportJs()));
   $("ex-ovr").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["// 사고사례 Archive 변경분 (관리자 내보내기)\nwindow.ARCHIVE_OVERRIDES = " + JSON.stringify(OVR, null, 1) + ";\n"], { type: "text/javascript;charset=utf-8" })); a.download = "data_overrides.js"; document.body.appendChild(a); a.click(); a.remove(); });
   $("ex-log").addEventListener("click", () => AUTH.exportLog());

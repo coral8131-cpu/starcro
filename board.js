@@ -66,12 +66,12 @@ function registerCase(pre, done) {
   const ov = document.createElement("div"); ov.className = "cfm-overlay"; ov.id = "reg-overlay";
   ov.innerHTML = `<div class="cfm-box cfm-wide"><div class="cfm-title">사고사례 Archive 에 등록</div>
     ${dup.length ? `<div class="notice-box">같은 날짜·국가의 기존 사례가 있습니다 — 중복 여부를 확인하세요: ${dup.map((c) => `<a href="#/case/${encodeURIComponent(c.id)}" target="_blank">${esc(c.id)}</a>`).join(", ")}</div>` : ""}
-    <form id="reg-form"><div class="su-grid"><div><label>초기 등급</label><select id="rg-g"><option value="C">C — 요약형(뉴스 기반)</option><option value="B">B — 중간</option></select></div>
+    <form id="reg-form"><div class="su-grid"><div><label>초기 신뢰도</label><select id="rg-g"><option value="C">C — 요약형(뉴스 기반)</option><option value="B">B — 중간</option></select></div>
     <div><label>국가</label><input id="rg-c" value="${esc(pre.country || (pre.region === "국내" ? "대한민국" : ""))}"></div><div><label>사고일</label><input id="rg-d" value="${esc(pre.date || "")}" placeholder="2026-11-29"></div><div><label>피해·영향</label><input id="rg-i" value="${esc(pre.impact || "")}" placeholder="예: 사망 2명, 중상 1명"></div></div>
     <label>사고개요 (필수)</label><textarea id="rg-s" rows="3" required>${esc(pre.summary || "")}</textarea>
     <div class="su-grid"><div><label>출처 문서·매체</label><input id="rg-doc" value="${esc(pre.source || "")}"></div><div><label>출처 링크</label><input id="rg-u" value="${esc(pre.url || "")}"></div></div>
     <label>분류 태그 <small>(개요에서 자동 추출 — 수정 가능)</small></label><div id="rg-tags" class="rg-tags">${tagPicker(p.tags)}</div>
-    <p class="hint-text">뉴스 기반 등록은 C(또는 B)로 시작하고, 원인·대책을 보강해 ‘등급 상향’ 페이지에서 A로 올립니다. A등급은 상향 승인으로만 가능합니다.</p>
+    <p class="hint-text">뉴스 기반 등록은 C(또는 B)로 시작하고, 원인·대책을 보강해 ‘신뢰도 상향’ 페이지에서 A로 올립니다. 신뢰도 A은 상향 승인으로만 가능합니다.</p>
     <div class="cfm-btns"><button class="btn" type="button" id="rg-no">취소</button><button class="btn btn-primary" type="submit">DB에 등록</button></div></form></div>`;
   document.body.appendChild(ov);
   ov.querySelector("#rg-no").addEventListener("click", () => ov.remove());
