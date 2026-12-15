@@ -490,3 +490,21 @@ body.hc a{text-decoration:underline}
 .chat-howto b{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
 .chat-howto em{display:block;font-style:normal;color:var(--ink-3,#666);font-size:12px;margin-top:2px}
 @media (max-width:760px){.chat-howto{grid-template-columns:1fr}}
+
+/* ---- 홈 오른쪽 위 용어 설명 · 로딩 안내 · TR/DM 태그 · 모바일 첫 화면 ---- */
+.hero-legend{position:absolute;top:12px;right:16px;z-index:3;max-width:260px;padding:7px 10px;background:rgba(255,255,255,.92);border:1px solid var(--line);font-size:11.5px;line-height:1.45;color:var(--ink-2,#333);display:flex;flex-direction:column;gap:1px}
+.hero-legend b{font-size:11px;color:var(--ink-3,#666)}
+.hero-legend i{font-style:normal;font-weight:700;color:var(--ink,#111);margin-right:4px}
+#boot-msg{position:fixed;left:0;right:0;top:0;z-index:9999;padding:10px 16px;background:#111;color:#fff;font-size:14px;text-align:center}
+.tg-TR{border-style:dashed}.tg-DM{background:#fff4f2}
+.strict-sw small{font-size:11.5px}
+.dash-jump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.dash-jump button{min-height:30px;padding:0 10px;font-size:12.5px;cursor:pointer}
+@media (max-width:760px){
+  .hero-legend{position:static;max-width:none;margin:8px 12px 0}
+  .hero2{display:block}
+  .hero2-img{display:none}
+  .hero2-text{padding:18px 18px 16px}
+  .hero2 h1{font-size:30px}
+  .hero2-sub{margin-bottom:14px}
+}

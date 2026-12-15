@@ -103,6 +103,49 @@ function enrich(o) {
 }
 let ALL = [];
 let BYID = new Map();
+// ---- 영문 코드 → 한글 표시 (원문은 *_RAW 에 보관) ----
+const KO_EXACT = {
+  overflow: "과충전·넘침", LEAK_RELEASE: "누출·방출", corrosion: "부식", rupture: "파열", PIPELINE_RUPTURE: "배관 파열", RUPTURE: "파열",
+  THIRD_PARTY_DAMAGE: "제3자 공사 손상", PROCESS_EXPLOSION: "공정 폭발", RUPTURE_FIRE: "파열 화재", PROCESS_FIRE: "공정 화재",
+  PROCESS_INCIDENT: "공정 사고", PIPELINE_LEAK: "배관 누출", TRANSFER_LOADING_INCIDENT: "이송·하역 사고", PIPELINE_INCIDENT: "배관 사고",
+  OVERPRESSURE: "과압", ignition: "점화", STARTUP_INCIDENT: "기동 사고", PIPE_RUPTURE: "배관 파열", RELEASE: "방출", FIRE: "화재",
+  EXPLOSION: "폭발", FIRE_EXPLOSION: "화재·폭발",
+  PIPELINE_SYSTEM: "송유·가스 배관계통", TERMINAL: "저유소·터미널", PUMP_COMPRESSOR_STATION: "펌프·압축기 스테이션", REFINERY: "정유시설",
+  CITY_GAS_PIPELINE: "도시가스 배관", UTILITY_ELECTRICAL: "유틸리티·전기설비", CHEMICAL_PETROCHEMICAL: "화학·석유화학", OIL_STORAGE_TERMINAL: "유류 저장 터미널",
+  NATURAL_GAS_PIPELINE: "천연가스 배관", OIL_GAS_PRODUCTION: "원유·가스 생산", CRUDE_OIL_PIPELINE: "원유 배관", FOOD_PROCESSING: "식품 가공",
+  PULP_PAPER: "펄프·제지", FUEL_PIPELINE: "연료 배관", PROCESS_FACILITY: "공정설비", ENERGY_PROCESS_FACILITY: "에너지 공정설비",
+  HAZARDOUS_LIQUID_PIPELINE: "위험액체 배관", REFINERY_STORAGE: "정유 저장시설", LIQUID_HYDROCARBON_PIPELINE: "액체탄화수소 배관",
+  PETROCHEMICAL_COMPLEX: "석유화학단지", UTILITY_STEAM_SYSTEM: "유틸리티 증기계통", STEELWORKS_BLAST_FURNACE: "제철소 고로",
+  CHEMICAL_REACTOR: "화학 반응기", PRODUCT_PIPELINE_TERMINAL_INTERFACE: "제품 배관·터미널 연계",
+  MAINTENANCE: "정비", STARTUP: "기동", THIRD_PARTY_WORK: "제3자 공사", GSC: "일반 서비스(GSC)"
+};
+const KO_TOKEN = { PIPELINE: "배관", PIPE: "배관", LEAK: "누출", RELEASE: "방출", RUPTURE: "파열", FIRE: "화재", EXPLOSION: "폭발", INCIDENT: "사고", PROCESS: "공정", TANK: "탱크", STORAGE: "저장", TERMINAL: "터미널", STATION: "스테이션", SYSTEM: "계통", FACILITY: "시설", PRODUCTION: "생산", GAS: "가스", OIL: "원유", CRUDE: "원유", FUEL: "연료", CHEMICAL: "화학", ELECTRICAL: "전기", UTILITY: "유틸리티", LOADING: "하역", TRANSFER: "이송", THIRD: "제3자", PARTY: "", DAMAGE: "손상", OVERPRESSURE: "과압", MAINTENANCE: "정비", STARTUP: "기동", WORK: "작업", PUMP: "펌프", COMPRESSOR: "압축기", REFINERY: "정유", PETROCHEMICAL: "석유화학", COMPLEX: "단지", AND: "·", SAFETY: "안전", EVENT: "사건", CORROSION: "부식", FAILURE: "파손", FAILURES: "파손", OVERFILL: "과충전", WELD: "용접부", GIRTH: "원주", INTERNAL: "내부", EXTERNAL: "외부", EXCAVATION: "굴착", FATIGUE: "피로", ROOF: "지붕", BOILOVER: "보일오버", SITE: "사업장", WATER: "물", UNLOADING: "하역", POLLUTION: "오염", VAPOR: "증기", VAPOUR: "증기", IGNITION: "점화", MIC: "미생물 부식", HAZARD: "재해", NATURAL: "자연", FLOOD: "홍수", FLOODING: "침수", LANDSLIDE: "산사태", FLASH: "플래시", FLOATING: "부유식", HEATED: "가열", PRESSURE: "압력", DEGRADED: "열화", LEVEL: "레벨", ALARM: "경보", POWER: "전원", DISTRIBUTION: "배전", CONDENSATION: "응축", INDUCED: "유발", HAMMER: "수격", BRANCH: "분기", EROSION: "침식", PERFORATION: "천공", MOLTEN: "용융", MATERIAL: "물질", OPEN: "개방", MANWAY: "맨웨이", REACTOR: "반응기", DISC: "디스크", PRIOR: "사전", DEMOLITION: "철거", GROOVE: "홈", BOTTOM: "바닥", CLOUD: "구름", PINHOLE: "핀홀", AGING: "노후", DIESEL: "경유", STATIC: "정전기", DISCHARGE: "방전", ILLEGAL: "불법", WASTE: "폐기물", PROCESSING: "처리", LONGITUDINAL: "길이방향", EFFECT: "영향", OFFSHORE: "해상", DRILLING: "시추", CRACK: "균열", DELAYED: "지연", RESPONSE: "대응", FREEZE: "동결", THAW: "해동", ELECTROCHEMICAL: "전기화학", CONNECTION: "연결부", MANUFACTURING: "제조", DEFECT: "결함", STORM: "폭풍", SURGE: "서지", MULTI: "복합", MULTIPLE: "복합", MAJOR: "대형", SCC: "응력부식균열", AFTER: "이후", MECHANICAL: "기계", HAZARDOUS: "위험", WAREHOUSE: "창고", EXPLOSIONS: "폭발", HURRICANE: "허리케인", OVERTURN: "전도", WILDFIRE: "산불", OVERHEAT: "과열", RISK: "위험", OPERATIONAL: "운영", EQUIPMENT: "설비", SERVICE: "서비스", OUTAGE: "중단", BUTADIENE: "부타디엔", OVERLOAD: "과부하", WELDING: "용접", SPARK: "스파크", LIGHTNING: "낙뢰", DOMINO: "도미노", EARTH: "지반", MOVEMENT: "이동", ANCHOR: "앵커", TANKER: "탱커", MIGRATION: "이동", MARINE: "해양", VESSEL: "선박", BRIDGE: "교량", COLLISION: "충돌", SPILL: "유출", };
+function koVal(v) {
+  const t = String(v == null ? "" : v).trim();
+  if (!t || !/^[A-Za-z_ ]+$/.test(t)) return v;          // 한글이 섞인 값은 그대로
+  if (KO_EXACT[t]) return KO_EXACT[t];
+  const w = t.toUpperCase().split(/[_ ]+/).filter(Boolean);
+  return w.every((x) => KO_TOKEN[x] !== undefined) ? w.map((x) => KO_TOKEN[x]).filter(Boolean).join(" ") : v;
+}
+// 건설공사 코드 문구 "4. 마감공사 4.8 판넬 … 4.8.2 판넬 …" → "마감공사 › 판넬 … › 판넬 …"
+function koWork(v) {
+  const t = String(v == null ? "" : v);
+  if (!/^\s*\d+\.\s/.test(t)) return v;
+  return t.replace(/^\s*\d+\.\s*/, "").split(/\s+\d+(?:\.\d+)+\s+/).map((x) => x.trim()).filter(Boolean).join(" › ");
+}
+// ---- 자료 신뢰도·피해 규모 태그 (TR_ / DM_) ----
+const META_TAGS = {
+  TR_A: { g: "자료 신뢰도", l: "신뢰도 A(정밀)" }, TR_B: { g: "자료 신뢰도", l: "신뢰도 B(표준)" }, TR_C: { g: "자료 신뢰도", l: "신뢰도 C(요약)" },
+  DM_MAJOR: { g: "피해 규모", l: "피해 대형" }, DM_FATAL: { g: "피해 규모", l: "피해 사망" }, DM_INJURY: { g: "피해 규모", l: "피해 부상·환경" },
+  DM_PROPERTY: { g: "피해 규모", l: "피해 설비·재산" }, DM_NONE: { g: "피해 규모", l: "피해 미상·무피해" }
+};
+function applyMeta(c) {
+  Object.keys(META_TAGS).forEach((k) => { if (typeof TAG_DICT !== "undefined" && !TAG_DICT[k]) TAG_DICT[k] = META_TAGS[k]; });
+  const base = c.tags.filter((t) => !/^(TR|DM)_/.test(t));
+  c.dmg = dmgOf(Object.assign({}, c, { tagSet: new Set(base) }));
+  c.tags = base.concat(["TR_" + c.grade, "DM_" + c.dmg.toUpperCase()]);
+  c.tagSet = new Set(c.tags);
+}
 function buildAll() {
   loadOvr();
   ALL = DB_ROWS.map((r) => { const o = {}; DB_COLUMNS.forEach((c, i) => (o[c] = r[i])); return enrich(o); });
@@ -110,6 +153,9 @@ function buildAll() {
   ALL.forEach((c) => {
     const g = OVR.grade[c.id]; if (g && g.grade) c.grade = g.grade;
     const en = OVR.enrich[c.id]; if (en) { Object.assign(c, en); if (en.TAGS != null) { c.tags = String(en.TAGS).split(";").filter(Boolean); c.tagSet = new Set(c.tags); } }
+    ["ACCIDENT_TYPE", "FACILITY_TYPE", "ACCIDENT_CATEGORY", "OPERATION_MODE"].forEach((k) => { if (c[k]) { c[k + "_RAW"] = c[k]; c[k] = koVal(c[k]); } });
+    if (c.WORK_ACTIVITY) { c.WORK_ACTIVITY_RAW = c.WORK_ACTIVITY; c.WORK_ACTIVITY = koWork(c.WORK_ACTIVITY); }
+    applyMeta(c);
   });
   BYID = new Map(ALL.map((c) => [c.id, c]));
 }

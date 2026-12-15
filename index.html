@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="renewal.css">
 </head>
 <body>
+<div id="boot-msg" role="status">사고사례 13,831건을 불러오는 중입니다… (처음 열 때 몇 초 걸립니다)</div>
 <!-- ============ 접속 권한 / 본인확인 게이트 (auth.js) ============ -->
 <div id="auth-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title" style="display:flex;">
   <div class="auth-card">
@@ -98,14 +99,14 @@
       <span class="brand-text">사고사례 Archive</span>
     </a>
     <nav class="main-nav" aria-label="주 메뉴"><span class="nav-mark" id="nav-mark" aria-hidden="true"></span>
-      <a href="#/" data-group="home">홈·검색</a>
-      <a href="#/risk" data-group="safe">현장 안전</a>
-      <a href="#/docs" data-group="lib">라이브러리</a>
-      <a href="#/board" data-group="news">소식</a>
+      <a href="#/" data-group="home" title="사고사례를 문장으로 찾고 통계를 봅니다">홈·검색</a>
+      <a href="#/risk" data-group="safe" title="오늘 작업과 같은 조건의 과거 사고를 확인합니다">현장 안전</a>
+      <a href="#/docs" data-group="lib" title="법령·가이드 등 근거 자료를 모아 봅니다">라이브러리</a>
+      <a href="#/board" data-group="news" title="새 사고 소식과 등록 후보를 봅니다">소식</a>
       <a href="#/console" data-group="manage" id="nav-manage" style="display:none">관리</a>
     </nav>
     <div class="sync" id="sync"><i></i><span id="sync-t">DB 연결됨</span></div>
-    <div class="a11y-bar" role="group" aria-label="보기 설정"><button type="button" id="fs-minus" aria-label="글자 작게">가-</button><button type="button" id="fs-plus" aria-label="글자 크게">가+</button><button type="button" id="hc-toggle" aria-pressed="false" aria-label="고대비 보기">대비</button><button type="button" id="tour-open" aria-label="사용법 안내">?</button></div>
+    <div class="a11y-bar" role="group" aria-label="보기 설정"><button type="button" id="fs-minus" aria-label="글자 작게" title="글자 작게">가-</button><button type="button" id="fs-plus" aria-label="글자 크게" title="글자 크게">가+</button><button type="button" id="hc-toggle" aria-pressed="false" aria-label="고대비 보기" title="고대비(선명하게 보기)">대비</button><button type="button" id="tour-open" aria-label="사용법 안내" title="사용법 안내 다시 보기">?</button></div>
     <div id="auth-badge" class="auth-badge" style="display:none;"></div>
   </div>
 </header>
@@ -116,12 +117,13 @@
 <!-- ============ 사고 검색 (대화형) ============ -->
 <section id="view-search" class="view">
   <div class="hero2">
+    <div class="hero-legend" role="note"><b>용어</b><span><i>신뢰도 A·B·C</i> 자료의 상세한 정도</span><span><i>피해 규모</i> 사고의 크기(대형·사망·부상·설비)</span></div>
     <div class="hero2-text"><h1>어떤 사고를<br>찾고 계신가요</h1><p class="hero2-sub">찾고 싶은 사고를 문장으로 말하면, 조건으로 풀어 찾아 드립니다.</p>
       <div class="hero-stats"><div><b id="hero-n">-</b><span>전체</span></div><div class="hs-A"><b id="hero-a">-</b><span>신뢰도 A 정밀</span></div><div class="hs-B"><b id="hero-b">-</b><span>신뢰도 B 표준</span></div><div class="hs-C"><b id="hero-c">-</b><span>신뢰도 C 요약</span></div></div></div>
     <img class="hero2-img" src="assets/img/illust_tankfarm.svg" alt="저유소 탱크와 매설 송유관을 단순화한 일러스트">
   </div>
 <div class="chat-card">
-    <div class="chat-head"><b>사고 검색 대화창</b><span class="hint-text">[보내기]는 데이터에서 찾기 · [찾고 AI 분석]은 찾은 결과를 AI가 분석</span><span class="chat-tools"><label class="strict-sw" title="켜면 말씀하신 모든 조건에 맞는 사례만, 끄면 일부만 맞는 사례도 아래 순위에 포함합니다"><input type="checkbox" id="strict-sw" checked> 모든 조건 일치</label><button type="button" class="btn btn-text" id="btn-undo" title="직전 단계(대화 포함)로 돌아갑니다">↩ 이전 단계로</button><button type="button" class="btn btn-text" id="btn-reset" title="대화·조건을 모두 지웁니다(확인창 표시)">대화 초기화</button></span></div>
+    <div class="chat-head"><b>사고 검색 대화창</b><span class="hint-text">[보내기]는 데이터에서 찾기 · [찾고 AI 분석]은 찾은 결과를 AI가 분석</span><span class="chat-tools"><label class="strict-sw" title="켜면 말씀하신 모든 조건에 맞는 사례만, 끄면 일부만 맞는 사례도 아래 순위에 포함합니다"><input type="checkbox" id="strict-sw" checked> 모든 조건 일치 <small class="hint-text">(끄면 일부만 맞아도 포함)</small></label><button type="button" class="btn btn-text" id="btn-undo" title="직전 단계(대화 포함)로 돌아갑니다">↩ 이전 단계로</button><button type="button" class="btn btn-text" id="btn-reset" title="대화·조건을 모두 지웁니다(확인창 표시)">대화 초기화</button></span></div>
     <ol class="chat-howto"><li><b>1</b><span>찾고 싶은 사고를 <u>문장으로</u> 아래 입력칸에 적습니다 <em>예) 국내 펌프 정비 중 끼임 사고</em></span></li><li><b>2</b><span>나오는 <u>선택지 버튼</u>을 눌러 조건을 좁힙니다</span></li><li><b>3</b><span>목록은 [결과 보기], 원인 정리·점검항목은 [찾고 AI 분석]</span></li></ol>
     <div id="chat-log" class="chat-log" aria-live="polite"></div>
     <div id="chat-sugg" class="chat-sugg"></div>
@@ -218,5 +220,6 @@
 <script src="renewal.js"></script>
 <script src="ai_config.js"></script>
 <script src="ai.js"></script>
+<script>window.addEventListener("load",function(){var b=document.getElementById("boot-msg");if(b)b.remove();});</script>
 </body>
 </html>

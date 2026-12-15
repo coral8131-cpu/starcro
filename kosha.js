@@ -49,7 +49,7 @@
     arr.forEach((c) => {
       let hit = false;
       defs.forEach(([, tags, re], i) => {
-        const ok = tags.some((t) => c.tagSet.has(t)) || (re && c.WORK_ACTIVITY && re.test(String(c.WORK_ACTIVITY)));
+        const ok = tags.some((t) => c.tagSet.has(t)) || (re && c.WORK_ACTIVITY && re.test(String(c.WORK_ACTIVITY_RAW || c.WORK_ACTIVITY)));
         if (ok) { rows[i].n++; if (c.fatal) rows[i].f++; hit = true; }
       });
       if (!hit) { none.n++; if (c.fatal) none.f++; }
@@ -98,6 +98,17 @@
     const g0 = (G("ds-g") || {}).value || "", r0 = (G("ds-r") || {}).value || "", y0 = +((G("ds-y") || {}).value || 0);
     const arr0 = ALL.filter((c) => (!g0 || c.grade === g0) && (!r0 || c.region === r0) && (!y0 || (c.year && c.year >= y0)));
     k.insertAdjacentHTML("afterend", dmgSection(arr0) + build());
+    // 바로가기: 섹션이 많아 한눈에 이동하도록
+    const old2 = root.querySelector(".dash-jump"); if (old2) old2.remove();
+    const secs = [...root.querySelectorAll(".dsec")].filter((e) => e.querySelector("h3") && !e.closest(".dsec .dsec"));
+    secs.forEach((e, i) => { if (!e.id) e.id = "dsec-" + i; });
+    const jump = document.createElement("div"); jump.className = "dash-jump";
+    jump.innerHTML = secs.slice(0, 40).map((e) => `<button type="button" class="btn btn-sm" data-j="${e.id}">${esc(e.querySelector("h3").textContent.replace(/\s+/g, " ").slice(0, 16))}</button>`).join("");
+    k.insertAdjacentElement("afterend", jump);
+    jump.querySelectorAll("[data-j]").forEach((b) => b.addEventListener("click", () => { const t = G(b.dataset.j); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+    const note0 = root.querySelector(".kpi-note"); if (note0) note0.remove();
+    const nt = document.createElement("p"); nt.className = "hint-text kpi-note"; nt.textContent = "※ 사망 비율은 중대재해 중심으로 수집된 국내(공단) 사례가 포함되어 높게 나타납니다. 전체 산업재해의 사망 비율로 읽지 마십시오.";
+    k.insertAdjacentElement("afterend", nt);
     root.querySelectorAll("#dmg-sec [data-kdmg]").forEach((tr) => tr.addEventListener("click", () => { const patch = { dmg: tr.dataset.kdmg }; if (g0) patch.grade = g0; if (r0) patch.region = r0; goSearch(patch, "피해 규모: " + DMG[tr.dataset.kdmg].name); }));
     const sc = G("ks-scope"); if (sc) sc.addEventListener("change", () => { SCOPE = sc.value; inject(); });
     root.querySelectorAll("#kosha-sec [data-ktags]").forEach((tr) => tr.addEventListener("click", () => {

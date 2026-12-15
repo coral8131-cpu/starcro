@@ -39,6 +39,7 @@
     if (AUTO) return AUTO;
     AUTO = {};
     Object.entries(TAG_DICT).forEach(([code, v]) => {
+      if (/^(TR|DM)_/.test(code)) return; // 신뢰도·피해 태그는 문장 자동인식 대상이 아님(전용 문구로만 인식)
       const set = new Set(SYN[code] || []);
       v.l.replace(/\([^)]*\)/g, " ").split(/[·,/ ]+/).forEach((w) => { w = w.trim(); if (w.length >= 2 && !/^(일반|기타|사고|작업|설비|시설|대책|개선|미흡|관리)$/.test(w)) set.add(w); });
       AUTO[code] = [...set];
